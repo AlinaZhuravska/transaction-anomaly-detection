@@ -1,7 +1,4 @@
 # HackatoneBern
-Detailed plan
-[PostFinance_Financial_Decision_Radar_Concept.docx](https://github.com/user-attachments/files/31315472/PostFinance_Financial_Decision_Radar_Concept.docx)
-
 
 <div align="center">
 
@@ -57,7 +54,7 @@ Dafür analysiert das System vergangene Transaktionen, erkennt wiederkehrende Za
 
 Statt vieler Warnungen zeigt es höchstens drei konkrete Decision Cards mit Ursache, erwarteter Auswirkung und möglichen Optionen.
 
-> **Einfach gesagt:** Unser MVP zeigt, wann das Geld knapp werden könnte, warum das passiert und was das Unternehmen noch prüfen kann.
+> Unser MVP zeigt, wann das Geld knapp werden könnte, warum das passiert und was das Unternehmen noch prüfen kann.
 ## Mission
 
 Kleine Unternehmen sollen frühzeitig verstehen:
