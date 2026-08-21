@@ -44,6 +44,20 @@ flowchart TD
     E --> F[Entscheidungsoptionen]
 ```
 
+## Welches Problem löst unser MVP?
+
+Unser MVP zeigt KMU frühzeitig:
+
+- ob das verfügbare Geld in den nächsten 30 bis 90 Tagen möglicherweise nicht ausreicht;
+- wann dies passieren könnte;
+- welche Einnahmen oder Ausgaben dafür verantwortlich sind;
+- welche Handlungsmöglichkeiten geprüft werden können.
+
+Dafür analysiert das System vergangene Transaktionen, erkennt wiederkehrende Zahlungen und berechnet die mögliche zukünftige Entwicklung des Kontostands.
+
+Statt vieler Warnungen zeigt es höchstens drei konkrete Decision Cards mit Ursache, erwarteter Auswirkung und möglichen Optionen.
+
+> **Einfach gesagt:** Unser MVP zeigt, wann das Geld knapp werden könnte, warum das passiert und was das Unternehmen noch prüfen kann.
 ## Mission
 
 Kleine Unternehmen sollen frühzeitig verstehen:
