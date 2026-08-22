@@ -8,14 +8,62 @@ import pandas as pd
 SETTLED_STATUSES = {"settled", "booked", "completed"}
 
 
-def calculate_net_cashflow(frame: pd.DataFrame) -> float:
-    """Einnahmen minus Ausgaben; interne Transfers sind neutral."""
+def _settled_transactions(frame: pd.DataFrame) -> pd.DataFrame:
+    """Wählt nur definitiv gebuchte Transaktionen aus."""
 
-    settled = frame[
-        frame["status"].str.casefold().isin(SETTLED_STATUSES)
+    if frame.empty:
+        return frame.copy()
+
+    statuses = (
+        frame["status"]
+        .fillna("")
+        .astype(str)
+        .str.casefold()
+    )
+
+    return frame[statuses.isin(SETTLED_STATUSES)].copy()
+
+
+def calculate_net_cashflow(frame: pd.DataFrame) -> float:
+    """
+    Berechnet den operativen Netto-Cashflow.
+
+    Einnahmen minus Ausgaben. Transfers zwischen Konten werden nicht
+    als Umsatz oder Betriebsausgabe gezählt.
+    """
+
+    settled = _settled_transactions(frame)
+
+    if settled.empty:
+        return 0.0
+
+    transaction_types = (
+        settled["type"]
+        .fillna("")
+        .astype(str)
+        .str.casefold()
+    )
+
+    internal_transfers = (
+        settled["is_internal_transfer"]
+        .fillna(False)
+        .astype(bool)
+    )
+
+    operating_transactions = settled[
+        ~transaction_types.eq("transfer")
+        & ~internal_transfers
     ]
 
-    return round(float(settled["signed_amount"].sum()), 2)
+    if operating_transactions.empty:
+        return 0.0
+
+    net_cashflow = pd.to_numeric(
+        operating_transactions["signed_amount"],
+        errors="coerce",
+    ).fillna(0.0).sum()
+
+    return round(float(net_cashflow), 2)
 
 
 def calculate_liquidity_buffer(
@@ -24,20 +72,62 @@ def calculate_liquidity_buffer(
     history_months: int = 6,
     coverage_months: float = 1.0,
 ) -> float:
-    """Berechnet den Puffer aus den typischen monatlichen Ausgaben."""
+    """
+    Berechnet den Liquiditätspuffer aus den typischen monatlichen Ausgaben.
 
-    expenses = frame[
-        frame["direction"].eq("expense")
-        & ~frame["is_internal_transfer"]
-        & frame["status"].str.casefold().isin(SETTLED_STATUSES)
+    Standard: Median der letzten sechs vollständigen Monate.
+    Transfers zwischen Konten werden nicht berücksichtigt.
+    """
+
+    settled = _settled_transactions(frame)
+
+    if settled.empty:
+        return 0.0
+
+    transaction_types = (
+        settled["type"]
+        .fillna("")
+        .astype(str)
+        .str.casefold()
+    )
+
+    internal_transfers = (
+        settled["is_internal_transfer"]
+        .fillna(False)
+        .astype(bool)
+    )
+
+    expenses = settled[
+        settled["direction"].eq("expense")
+        & ~transaction_types.eq("transfer")
+        & ~internal_transfers
     ].copy()
 
     if expenses.empty:
         return 0.0
 
-    expenses["month"] = pd.to_datetime(
-        expenses["value_date"]
-    ).dt.to_period("M")
+    expenses["base_amount"] = pd.to_numeric(
+        expenses["base_amount"],
+        errors="coerce",
+    )
+
+    expenses["value_date"] = pd.to_datetime(
+        expenses["value_date"],
+        errors="coerce",
+    )
+
+    expenses = expenses.dropna(
+        subset=["base_amount", "value_date"]
+    )
+
+    expenses = expenses[
+        expenses["base_amount"] > 0
+    ]
+
+    if expenses.empty:
+        return 0.0
+
+    expenses["month"] = expenses["value_date"].dt.to_period("M")
 
     monthly_expenses = (
         expenses.groupby("month")["base_amount"]
@@ -55,6 +145,9 @@ def calculate_liquidity_buffer(
 
     if history.empty:
         history = monthly_expenses.tail(history_months)
+
+    if history.empty:
+        return 0.0
 
     typical_month = float(history.median())
     calculated_buffer = typical_month * coverage_months

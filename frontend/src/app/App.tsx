@@ -283,7 +283,13 @@ export default function App2_0() {
     try {
       setLoading(true);
       setError(null);
-      const result = await loadAnalysis(currentBalance);
+      const result = await loadAnalysis({
+      horizon_days: 90,
+      account_scope: "all",
+      ...(currentBalance !== undefined
+        ? { current_balance: currentBalance }
+        : {}),
+    });
       setDashboard(result);
       setScenario(null);
       setSelectedDelay(null);
@@ -338,6 +344,10 @@ export default function App2_0() {
     );
   }, [dashboard, visibleForecast]);
 
+    const bufferAlreadyBelow =
+    dashboard !== null &&
+    dashboard.available_balance < dashboard.liquidity_buffer;
+
   async function selectScenario(days: number | null) {
     setSelectedDelay(days);
     setError(null);
@@ -357,6 +367,7 @@ export default function App2_0() {
       const result = await runScenario({
         as_of_date: dashboard.as_of_date,
         horizon_days: 90,
+        account_scope: dashboard.account_scope,
         current_balance: dashboard.available_balance,
         liquidity_buffer: dashboard.liquidity_buffer,
         income_counterparty: incomeEvent.counterparty,
@@ -476,9 +487,15 @@ export default function App2_0() {
                   alert: false,
                 },
                 {
-                  label: "Möglicher Engpass",
-                  value: fullDate(shortfallDate),
-                  alert: shortfallDate !== null,
+                  label: bufferAlreadyBelow
+                    ? "Pufferstatus"
+                    : "Möglicher Engpass",
+                  value: bufferAlreadyBelow
+                    ? dashboard.balance_source === "user_input"
+                      ? "Bereits unterschritten"
+                      : "Laut Schätzung unterschritten"
+                    : fullDate(shortfallDate),
+                  alert: bufferAlreadyBelow || shortfallDate !== null,
                 },
               ].map((metric) => (
                 <div key={metric.label}>
@@ -605,7 +622,7 @@ export default function App2_0() {
                 }}
               />
 
-              {shortfallDate && (
+              {shortfallDate && !bufferAlreadyBelow && (
                 <ReferenceLine
                   x={shortfallDate}
                   stroke="#DC2626"
