@@ -3,6 +3,10 @@ import pandas as pd
 
 from ml import detect_anomalies
 from ml.preprocessing import prepare_features
+from ml.explanations import (
+    build_anomaly_description,
+    build_anomaly_reasons,
+)
 
 
 def create_test_transactions() -> pd.DataFrame:
@@ -120,6 +124,9 @@ def test_detect_anomalies_adds_expected_columns():
         "consensus_anomaly_score",
         "model_agreement",
         "anomaly_rank",
+        "is_anomaly",
+        "anomaly_reasons",
+       "anomaly_description",
     }
 
     assert expected_columns.issubset(
@@ -175,3 +182,58 @@ def test_anomaly_rank_starts_at_one():
         result["anomaly_rank"].min()
         == 1
     )
+
+def test_anomaly_explanation_is_created():
+    row = pd.Series(
+        {
+            "type": "expense",
+            "isolation_score": 0.99,
+            "lof_score": 0.97,
+            "pca_score": 0.20,
+            "consensus_anomaly_score": 0.97,
+            "model_agreement": 2,
+        }
+    )
+
+    feature_row = pd.Series(
+        {
+            "counterparty": "Test Shop",
+            "amount_vs_counterparty_typical": 2.0,
+            "amount_vs_type_typical": 1.5,
+            "same_counterparty_same_day": 3.0,
+            "transactions_same_day": 5.0,
+            "counterparty_interval_regularity": 0.1,
+        }
+    )
+
+    reason_row = pd.Series(
+        {
+            "amount_vs_counterparty": 0.99,
+            "amount_vs_type": 0.95,
+            "same_counterparty_same_day": 0.98,
+            "transactions_same_day": 0.80,
+            "counterparty_rarity": 0.40,
+            "interval_irregularity": 0.30,
+        }
+    )
+
+    reasons = build_anomaly_reasons(
+        row=row,
+        feature_row=feature_row,
+        reason_row=reason_row,
+    )
+
+    description = build_anomaly_description(
+        row=row,
+        reasons=reasons,
+    )
+
+    assert isinstance(reasons, list)
+    assert len(reasons) >= 1
+
+    assert isinstance(description, str)
+    assert description
+
+    assert "Test Shop" in description
+    assert "2 of 3" in description
+    assert "does not mean fraud" in description

@@ -7,6 +7,11 @@ from ml.models.isolation_forest import calculate_isolation_scores
 from ml.models.lof import calculate_lof_scores
 from ml.models.pca import calculate_pca_scores
 from ml.ensemble import combine_anomaly_scores
+from ml.explanations import (
+    build_anomaly_description,
+    build_anomaly_reasons,
+    build_reason_scores,
+)
 
 
 def detect_anomalies(
@@ -59,7 +64,7 @@ def detect_anomalies(
 
     # Convert raw banking transactions into the
     # 12 behavioural numerical features.
-    X, _, _, _ = prepare_features(df)
+    X, _, _, model_df = prepare_features(df)
 
     # Run the three independent anomaly detectors.
     isolation_raw = calculate_isolation_scores(X)
@@ -87,6 +92,62 @@ def detect_anomalies(
             scores.reset_index(drop=True),
         ],
         axis=1,
+    )
+        # A strong anomaly requires agreement
+    # from at least two independent models.
+    result["is_anomaly"] = (
+        result["model_agreement"] >= 2
+    )
+
+    # Calculate how unusual each behavioural feature
+    # is relative to this account history.
+    reason_scores = build_reason_scores(
+        model_df
+    )
+
+    anomaly_reasons = []
+    anomaly_descriptions = []
+
+    for index, row in result.iterrows():
+
+        if not row["is_anomaly"]:
+            anomaly_reasons.append(
+                None
+            )
+
+            anomaly_descriptions.append(
+                None
+            )
+
+            continue
+
+        reasons = build_anomaly_reasons(
+            row=row,
+            feature_row=model_df.loc[index],
+            reason_row=reason_scores.loc[index],
+        )
+
+        description = (
+            build_anomaly_description(
+                row=row,
+                reasons=reasons,
+            )
+        )
+
+        anomaly_reasons.append(
+            reasons
+        )
+
+        anomaly_descriptions.append(
+            description
+        )
+
+    result["anomaly_reasons"] = (
+        anomaly_reasons
+    )
+
+    result["anomaly_description"] = (
+        anomaly_descriptions
     )
 
     # Return most unusual transactions first.
