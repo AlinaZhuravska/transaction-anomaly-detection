@@ -4,6 +4,8 @@
 
 # Financial Decision Radar für KMU
 
+um die App zu starten ``` docker compose up --build ```
+
 **Von Transaktionsdaten zu konkreten Liquiditätsentscheidungen**
 
 ![Status](https://img.shields.io/badge/Status-MVP--Konzept-FFCC00?style=flat-square&labelColor=1D1D1B)
