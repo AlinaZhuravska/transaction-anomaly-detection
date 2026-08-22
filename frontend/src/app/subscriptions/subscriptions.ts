@@ -4,12 +4,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MoneyDto, SubscriptionDto, SubscriptionSummaryDto } from '../core/api/banking-api.models';
 import { BankingApiService } from '../core/api/banking-api.service';
+import { LogoutButton } from '../core/auth/logout-button';
 import { formatDate, formatMoney } from '../transactions';
 
 type SubscriptionFilter = 'all' | 'changed' | 'upcoming';
 
 @Component({
-  imports: [RouterLink],
+  imports: [LogoutButton, RouterLink],
   selector: 'app-subscriptions',
   styleUrl: './subscriptions.scss',
   templateUrl: './subscriptions.html',

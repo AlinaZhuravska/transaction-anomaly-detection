@@ -9,10 +9,11 @@ import {
   SubscriptionSummaryDto,
 } from '../core/api/banking-api.models';
 import { BankingApiService } from '../core/api/banking-api.service';
+import { LogoutButton } from '../core/auth/logout-button';
 import { formatDate, formatMoney } from '../transactions';
 
 @Component({
-  imports: [RouterLink],
+  imports: [LogoutButton, RouterLink],
   selector: 'app-subscription-savings',
   styleUrl: './subscription-savings.scss',
   templateUrl: './subscription-savings.html',

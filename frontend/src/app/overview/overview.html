@@ -17,7 +17,6 @@
       <div class="profile">
         <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
         <span><strong>{{ dashboard.user.firstName }}</strong><small>Private client</small></span>
-        <button type="button" (click)="logout()">Sign out</button>
       </div>
     }
   </aside>
@@ -29,6 +28,7 @@
           <p>Data through 29 December 2025</p>
           <h1>Good morning, {{ dashboard.user.firstName }} — your 2025 financial overview <span aria-hidden="true">✦</span></h1>
         </div>
+        <app-logout-button />
         <button class="notification" type="button" aria-label="Notifications"><span aria-hidden="true">♢</span></button>
       </header>
 

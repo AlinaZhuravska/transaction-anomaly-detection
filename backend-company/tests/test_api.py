@@ -37,8 +37,29 @@ def test_default_analysis_uses_nivo_company_directory() -> None:
     assert body["analysis"]["mode"] == "snapshot"
     assert body["alert"]["rank"] == 1
     assert body["evidence"]["matchingTransactions"] == 4
-    assert len(body["evidence"]["topConsensusScores"]) == 10
+    assert body["evidence"]["rankingWindowDays"] == 30
+    assert body["evidence"]["rankingPopulation"] == 33
+    assert len(body["evidence"]["rankingEntries"]) == 10
+    assert body["evidence"]["rankingEntries"][0] == {
+        "transactionId": body["alert"]["transactionId"],
+        "name": "Swiss Intl. Airlines 2025-09-18",
+        "score": body["alert"]["consensus"],
+        "date": "18 Sep 2025",
+        "amount": 1766.5,
+        "currency": "CHF",
+        "selected": True,
+    }
     assert body["evidence"]["locationAvailable"] is False
+    assert body["alertWindow"] == {
+        "days": 30,
+        "startDate": "20 Aug 2025",
+        "endDate": "18 Sep 2025",
+        "totalTransactions": 33,
+        "anomalyTransactions": 9,
+        "anomalies": body["alertWindow"]["anomalies"],
+    }
+    assert len(body["alertWindow"]["anomalies"]) == 9
+    assert body["alertWindow"]["anomalies"][0]["occurrences"] == 1
     assert body["users"][0]["name"] == "Jane Doe"
 
     serialized = response.text.lower()
@@ -64,6 +85,44 @@ def test_upload_runs_live_analysis_for_account3() -> None:
     assert body["analysis"]["mode"] == "live"
     assert body["dataset"]["fileName"] == "Account3.csv"
     assert body["company"]["affectedUser"] == "Jane Doe"
+
+
+def test_model_data_returns_every_source_and_model_field() -> None:
+    response = client.get("/api/model-data/default")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total_transactions"] == 261
+    assert body["models"] == [
+        "Isolation Forest",
+        "Local Outlier Factor",
+        "PCA reconstruction",
+    ]
+    assert len(body["transactions"]) == 261
+    top = body["transactions"][0]
+    assert top["name"] == "Swiss Intl. Airlines 2025-09-18"
+    assert top["anomaly_rank"] == 1
+    assert top["is_anomaly"] is True
+    assert top["model_agreement"] >= 2
+    assert top["anomaly_reasons"]
+    assert {
+        "source_id",
+        "source_label",
+        "target_id",
+        "target_label",
+        "transaction_date",
+        "value_date",
+        "amount",
+        "currency",
+        "status",
+        "exchange_rate",
+        "base_amount",
+        "base_currency",
+        "isolation_score",
+        "lof_score",
+        "pca_score",
+        "consensus_anomaly_score",
+    }.issubset(top)
 
 
 def test_upload_rejects_non_company_account() -> None:

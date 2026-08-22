@@ -118,7 +118,7 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('We’ve marked this as you');
-    expect(compiled.querySelectorAll('.step-grid article')).toHaveLength(3);
+    expect(compiled.querySelectorAll('.step-list article')).toHaveLength(3);
   });
 
   it('should render the API-backed unrecognized activity response', async () => {
@@ -126,6 +126,6 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Your account is secure');
-    expect(compiled.querySelectorAll('.protection-grid article')).toHaveLength(3);
+    expect(compiled.querySelectorAll('.protection-list article')).toHaveLength(3);
   });
 });

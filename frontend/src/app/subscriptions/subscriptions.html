@@ -1,6 +1,7 @@
 <main class="subscriptions-shell" [attr.aria-busy]="loading()">
   <header class="topbar">
     <a routerLink="/activity" class="back-link"><span aria-hidden="true">‹</span> Back to daily summary</a>
+    <app-logout-button />
     <button class="help-button" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.4 2.4 0 0 1 4.6 1c0 1.8-2.4 2.1-2.4 4M12 18h.01" /></svg>
       Subscription help
@@ -24,7 +25,7 @@
 
   <section class="overview-grid" aria-label="Subscription totals">
     <article><span class="metric-icon violet" aria-hidden="true">◎</span><div><small>Active subscriptions</small><strong>{{ summary.activeCount }}</strong><p>Detected from recurring payments</p></div></article>
-    <article><span class="metric-icon yellow" aria-hidden="true">↗</span><div><small>Price changes</small><strong>{{ summary.priceChangeCount }}</strong><p>{{ summary.priceChangeCount }} change needs review</p></div></article>
+    <article><span class="metric-icon attention" aria-hidden="true">↗</span><div><small>Price changes</small><strong>{{ summary.priceChangeCount }}</strong><p>{{ summary.priceChangeCount }} change needs review</p></div></article>
     @if (nextRenewal(); as renewal) {
     <article><span class="metric-icon blue" aria-hidden="true">◷</span><div><small>Next renewal</small><strong>{{ formatDate(renewal.nextRenewalAt) }}</strong><p>{{ renewal.merchantName }} · {{ formatMoney(renewal.currentAmount) }}</p></div></article>
     }

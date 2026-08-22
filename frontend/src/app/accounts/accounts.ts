@@ -10,6 +10,7 @@ import {
   TransactionListItemDto,
 } from '../core/api/banking-api.models';
 import { BankingApiService } from '../core/api/banking-api.service';
+import { LogoutButton } from '../core/auth/logout-button';
 import {
   formatDay,
   formatMoney,
@@ -18,7 +19,7 @@ import {
 } from '../transactions';
 
 @Component({
-  imports: [RouterLink],
+  imports: [LogoutButton, RouterLink],
   selector: 'app-accounts',
   styleUrl: './accounts.scss',
   templateUrl: './accounts.html',

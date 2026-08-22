@@ -2,6 +2,41 @@ export type ViewId = "overview" | "accounts" | "transactions" | "anomaly";
 
 export type ReviewStatus = "reference" | "anomaly" | "settled";
 
+export type AccountKind = "private" | "corporate";
+
+export interface MlTransaction {
+  name: string | null;
+  type: string | null;
+  source_id: string | null;
+  source_label: string | null;
+  target_id: string | null;
+  target_label: string | null;
+  transaction_date: string | null;
+  value_date: string | null;
+  amount: number | null;
+  currency: string | null;
+  status: string | null;
+  exchange_rate: number | null;
+  base_amount: number | null;
+  base_currency: string | null;
+  description: string | null;
+  isolation_score: number | null;
+  lof_score: number | null;
+  pca_score: number | null;
+  consensus_anomaly_score: number | null;
+  model_agreement: number | null;
+  anomaly_rank: number | null;
+  is_anomaly: boolean;
+  anomaly_reasons: string[] | null;
+  anomaly_description: string | null;
+}
+
+export interface MlAnalysisResponse {
+  total_transactions: number;
+  models: string[];
+  transactions: MlTransaction[];
+}
+
 export interface CompanyUser {
   id: string;
   initials: string;

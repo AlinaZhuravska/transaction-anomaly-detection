@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { DailyActivitySummaryDto, DashboardDto } from '../core/api/banking-api.models';
 import { BankingApiService } from '../core/api/banking-api.service';
+import { LogoutButton } from '../core/auth/logout-button';
 import { formatLongDate, formatMoney, toAttentionTransaction } from '../transactions';
 
 @Component({
-  imports: [RouterLink],
+  imports: [LogoutButton, RouterLink],
   selector: 'app-activity-summary',
   styleUrl: './activity-summary.scss',
   templateUrl: './activity-summary.html',

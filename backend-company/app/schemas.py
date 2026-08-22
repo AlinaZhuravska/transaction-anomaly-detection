@@ -53,10 +53,43 @@ class ScoreInfo(BaseModel):
     pcaReconstruction: float
 
 
+class RankingEvidenceItem(BaseModel):
+    transactionId: str
+    name: str
+    score: float
+    date: str
+    amount: float
+    currency: str
+    selected: bool
+
+
 class EvidenceInfo(BaseModel):
     matchingTransactions: int
-    topConsensusScores: list[float]
+    rankingWindowDays: int
+    rankingPopulation: int
+    rankingEntries: list[RankingEvidenceItem]
     locationAvailable: bool
+
+
+class MonthlyAnomaly(BaseModel):
+    transactionId: str
+    title: str
+    merchant: str
+    date: str
+    amount: str
+    consensus: float
+    rank: int
+    agreement: int
+    occurrences: int
+
+
+class AnomalyWindow(BaseModel):
+    days: int
+    startDate: str
+    endDate: str
+    totalTransactions: int
+    anomalyTransactions: int
+    anomalies: list[MonthlyAnomaly]
 
 
 class CompanyUser(BaseModel):
@@ -91,6 +124,7 @@ class AnomalyReview(BaseModel):
     alert: AlertInfo
     scores: ScoreInfo
     evidence: EvidenceInfo
+    alertWindow: AnomalyWindow
     users: list[CompanyUser]
     transactions: list[TransactionRecord]
 
@@ -101,3 +135,36 @@ class ModelStatus(BaseModel):
     featureSetVersion: str
     defaultDataset: str
     account: str
+
+
+class ModelTransaction(BaseModel):
+    name: str | None = None
+    type: str | None = None
+    source_id: str | None = None
+    source_label: str | None = None
+    target_id: str | None = None
+    target_label: str | None = None
+    transaction_date: str | None = None
+    value_date: str | None = None
+    amount: float | None = None
+    currency: str | None = None
+    status: str | None = None
+    exchange_rate: float | None = None
+    base_amount: float | None = None
+    base_currency: str | None = None
+    description: str | None = None
+    isolation_score: float
+    lof_score: float
+    pca_score: float
+    consensus_anomaly_score: float
+    model_agreement: int
+    anomaly_rank: int
+    is_anomaly: bool
+    anomaly_reasons: list[str]
+    anomaly_description: str
+
+
+class ModelAnalysisResponse(BaseModel):
+    total_transactions: int
+    models: list[str]
+    transactions: list[ModelTransaction]

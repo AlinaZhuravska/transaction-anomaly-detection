@@ -1,12 +1,15 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ClientSessionService } from '../core/auth/client-session.service';
 import { CompanyAnomalyReviewDto, CompanyView, ReviewStatus } from './company-anomaly.models';
 import { CompanyAnomalyService } from './company-anomaly.service';
+import { CompanyAlertWindow } from './company-alert-window';
+import { CompanyMonthlyAnomalies } from './company-monthly-anomalies';
+import { CompanyModelData } from './company-model-data';
+import { LogoutButton } from '../core/auth/logout-button';
 
 @Component({
+  imports: [CompanyAlertWindow, CompanyModelData, CompanyMonthlyAnomalies, LogoutButton],
   selector: 'app-company-dashboard',
   styleUrl: './company-dashboard.scss',
   templateUrl: './company-dashboard.html',
@@ -14,8 +17,6 @@ import { CompanyAnomalyService } from './company-anomaly.service';
 export class CompanyDashboard {
   private readonly api = inject(CompanyAnomalyService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly session = inject(ClientSessionService);
-  private readonly router = inject(Router);
 
   protected readonly review = signal<CompanyAnomalyReviewDto | null>(null);
   protected readonly view = signal<CompanyView>('overview');
@@ -27,8 +28,11 @@ export class CompanyDashboard {
     { id: 'accounts', label: 'Account' },
     { id: 'transactions', label: 'Transactions' },
     { id: 'anomaly', label: 'Evidence' },
+    { id: 'model', label: 'Model data' },
   ];
-  protected readonly currentStep = computed(() => ['overview', 'accounts', 'transactions', 'anomaly'].indexOf(this.view()));
+  protected readonly currentStep = computed(() =>
+    ['overview', 'accounts', 'transactions', 'anomaly', 'model'].indexOf(this.view()),
+  );
   protected readonly selectedTransaction = computed(() => this.review()?.transactions[0] ?? null);
 
   constructor() {
@@ -76,11 +80,6 @@ export class CompanyDashboard {
 
   protected rankHeight(score: number): number {
     return Math.max(10, score * 82);
-  }
-
-  protected logout(): void {
-    this.session.logout();
-    void this.router.navigateByUrl('/login');
   }
 
   private loadReview(): void {

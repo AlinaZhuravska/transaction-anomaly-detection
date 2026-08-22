@@ -3,11 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { BankingApiService } from '../core/api/banking-api.service';
+import { LogoutButton } from '../core/auth/logout-button';
 import { AnalysisFactor, toAttentionTransaction } from '../transactions';
 import { TransactionDetailDto } from '../core/api/banking-api.models';
 
 @Component({
-  imports: [RouterLink],
+  imports: [LogoutButton, RouterLink],
   selector: 'app-activity-detail',
   styleUrl: './activity-detail.scss',
   templateUrl: './activity-detail.html',

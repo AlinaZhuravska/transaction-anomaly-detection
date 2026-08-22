@@ -5,15 +5,11 @@
       <span class="pulse-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <span><strong>Pulse</strong><small>Bank</small></span>
     </a>
+    <app-logout-button />
     <a class="close-link" routerLink="/" aria-label="Close and return to overview">×</a>
   </header>
 
   <section class="security-hero" aria-labelledby="security-title">
-    <div class="security-mark" aria-hidden="true">
-      <span class="ring ring-one"></span><span class="ring ring-two"></span>
-      <svg viewBox="0 0 120 120"><path class="shield" d="M60 8 105 27v34c0 31-19 53-45 65C34 114 15 92 15 61V27L60 8Z" /><path class="lock" d="M43 57h34v28H43V57Zm7 0V47a10 10 0 0 1 20 0v10M60 68v7" /></svg>
-      <i class="spark one">✦</i><i class="spark two">✦</i><i class="spark three">✦</i>
-    </div>
     <p class="eyebrow">Protection activated</p>
     <h1 id="security-title">Your account is secure.</h1>
     <p class="intro">Thanks for letting us know. We’ve taken immediate steps to protect your card and review this transaction.</p>
@@ -23,7 +19,7 @@
   <section class="flagged-card" aria-label="Unrecognized transaction">
     <span class="merchant-logo" [attr.data-icon]="transaction.icon" aria-hidden="true">
       @switch (transaction.icon) {
-        @case ('bag') { <svg viewBox="0 0 100 120"><path d="M67 26c6-7 10-16 9-25-9 .4-19 6-25 13-5 6-10 15-8 24 9 .7 18-4 24-12Zm22 63c-4 9-9 17-15 25-7 9-14 18-25 18-10 0-13-6-25-6s-16 6-25 6c-10 0-17-9-24-18-13-19-23-52-10-75 7-11 19-18 32-18 10 0 20 7 25 7s17-8 29-7c5 0 20 2 30 16-1 1-18 10-18 31 0 25 22 33 26 34-1 3-3 9-6 17Z" /></svg> }
+        @case ('bag') { <svg viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.3 4 272.1c0 26 4.7 52.9 14.1 80.7 12.6 36.7 58 126.7 105.4 125.2 24.8-.6 42.3-17.6 74.6-17.6 31.4 0 47.6 17.6 75.3 17.6 47.8-.7 88.9-82.5 100.9-119.3-64.1-30.2-60.7-88-55.6-90Zm-57.9-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3Z" /></svg> }
         @case ('car') { <svg viewBox="0 0 100 100"><path d="M18 62 12 52l9-30h58l9 30-6 10M18 62h64v21H70V72H30v11H18V62Zm11-18h13m16 0h13M26 52h48" /></svg> }
         @case ('music') { <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" /><path d="M29 39c15-5 34-3 47 5M31 53c13-4 29-2 41 5M34 67c10-2 22 0 31 5" /></svg> }
       }
@@ -34,7 +30,7 @@
 
   <section class="protection" aria-labelledby="protection-title">
     <div class="section-title"><span></span><h2 id="protection-title">What we’ve done</h2><span></span></div>
-    <div class="protection-grid">
+    <div class="protection-list">
       <article>
         <span class="step-number">1</span>
         <span class="step-icon pink" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" /><path d="M4 10h16M9 15h2M17 3v4" /></svg></span>

@@ -12,10 +12,15 @@ from app.schemas import (
     AlertInfo,
     AnalysisInfo,
     AnomalyReview,
+    AnomalyWindow,
     CompanyInfo,
     CompanyUser,
     DatasetInfo,
     EvidenceInfo,
+    MonthlyAnomaly,
+    ModelAnalysisResponse,
+    ModelTransaction,
+    RankingEvidenceItem,
     ScoreInfo,
     TransactionRecord,
 )
@@ -48,6 +53,87 @@ def read_uploaded_csv(content: bytes) -> pd.DataFrame:
         return pd.read_csv(BytesIO(content))
     except Exception as exc:
         raise ValueError("The uploaded file is not a readable CSV.") from exc
+
+
+def _optional_text(value: object) -> str | None:
+    if value is None or pd.isna(value):
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _optional_float(value: object) -> float | None:
+    if value is None or pd.isna(value):
+        return None
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if pd.notna(parsed) else None
+
+
+def _model_reasons(row: pd.Series) -> list[str]:
+    model_labels = (
+        ("Isolation Forest", "isolation_score"),
+        ("Local Outlier Factor", "lof_score"),
+        ("PCA reconstruction", "pca_score"),
+    )
+    reasons = [
+        f"{label} places this transaction in its most unusual 10%."
+        for label, field in model_labels
+        if _as_float(row.get(field)) >= 0.9
+    ]
+    if not reasons:
+        reasons.append(
+            "No individual detector places this transaction in its most unusual 10%."
+        )
+    return reasons
+
+
+def _model_transaction(row: pd.Series) -> ModelTransaction:
+    agreement = int(_as_float(row.get("model_agreement")))
+    is_anomaly = agreement >= 2
+    return ModelTransaction(
+        name=_optional_text(row.get("name")),
+        type=_optional_text(row.get("type")),
+        source_id=_optional_text(row.get("source_id")),
+        source_label=_optional_text(row.get("source_label")),
+        target_id=_optional_text(row.get("target_id")),
+        target_label=_optional_text(row.get("target_label")),
+        transaction_date=_optional_text(row.get("transaction_date")),
+        value_date=_optional_text(row.get("value_date")),
+        amount=_optional_float(row.get("amount")),
+        currency=_optional_text(row.get("currency")),
+        status=_optional_text(row.get("status")),
+        exchange_rate=_optional_float(row.get("exchange_rate")),
+        base_amount=_optional_float(row.get("base_amount")),
+        base_currency=_optional_text(row.get("base_currency")),
+        description=_optional_text(row.get("description")),
+        isolation_score=_as_float(row.get("isolation_score")),
+        lof_score=_as_float(row.get("lof_score")),
+        pca_score=_as_float(row.get("pca_score")),
+        consensus_anomaly_score=_as_float(row.get("consensus_anomaly_score")),
+        model_agreement=agreement,
+        anomaly_rank=int(_as_float(row.get("anomaly_rank"))),
+        is_anomaly=is_anomaly,
+        anomaly_reasons=_model_reasons(row),
+        anomaly_description=(
+            f"{agreement} of 3 independent detectors place this transaction among "
+            "the account history's strongest unusualness signals. Human review is required."
+            if is_anomaly
+            else "The ensemble does not return a strong multi-model anomaly signal for this transaction."
+        ),
+    )
+
+
+def analyze_model_data(df: pd.DataFrame) -> ModelAnalysisResponse:
+    _validate_company_account(df)
+    ranked = detect_anomalies(df.reset_index(drop=True).copy())
+    return ModelAnalysisResponse(
+        total_transactions=len(ranked),
+        models=["Isolation Forest", "Local Outlier Factor", "PCA reconstruction"],
+        transactions=[_model_transaction(row) for _, row in ranked.iterrows()],
+    )
 
 
 def _validate_company_account(df: pd.DataFrame) -> None:
@@ -153,6 +239,49 @@ def _transaction_record(row: pd.Series, anomaly: bool) -> TransactionRecord:
     )
 
 
+def _monthly_anomaly_window(
+    ranked: pd.DataFrame,
+    alert_date: pd.Timestamp,
+) -> AnomalyWindow:
+    end_date = pd.Timestamp(alert_date).normalize()
+    start_date = end_date - pd.DateOffset(days=29)
+    window = ranked[
+        ranked["_sort_date"].between(start_date, end_date, inclusive="both")
+    ].copy()
+    window["_monthly_rank"] = (
+        pd.to_numeric(window["consensus_anomaly_score"], errors="coerce")
+        .rank(method="dense", ascending=False)
+        .astype(int)
+    )
+    candidates = window[
+        pd.to_numeric(window["model_agreement"], errors="coerce").fillna(0) >= 2
+    ].copy()
+    anomalies: list[MonthlyAnomaly] = []
+    for _, row in candidates.iterrows():
+        anomalies.append(
+            MonthlyAnomaly(
+                transactionId=_transaction_id(row),
+                title=_as_text(row.get("name"), "Untitled transaction"),
+                merchant=_merchant(row),
+                date=_format_date(row.get("transaction_date")),
+                amount=_format_money(row.get("amount"), row.get("currency")),
+                consensus=_as_float(row.get("consensus_anomaly_score")),
+                rank=int(_as_float(row.get("_monthly_rank"), 1)),
+                agreement=int(_as_float(row.get("model_agreement"))),
+                occurrences=1,
+            )
+        )
+
+    return AnomalyWindow(
+        days=30,
+        startDate=_format_date(start_date),
+        endDate=_format_date(end_date),
+        totalTransactions=len(window),
+        anomalyTransactions=len(candidates),
+        anomalies=anomalies,
+    )
+
+
 def _company_users(alert: AlertInfo) -> list[CompanyUser]:
     return [
         CompanyUser(
@@ -247,7 +376,12 @@ def analyze_dataframe(
     if not pd.isna(alert_date):
         recent = recent[recent["_sort_date"] <= alert_date]
     recent = recent.sort_values("_sort_date", ascending=False)
-
+    alert_window = _monthly_anomaly_window(recent, alert_date)
+    ranking_end = pd.Timestamp(alert_date).normalize()
+    ranking_start = ranking_end - pd.DateOffset(days=29)
+    monthly_ranking = recent[
+        recent["_sort_date"].between(ranking_start, ranking_end, inclusive="both")
+    ].sort_values("consensus_anomaly_score", ascending=False)
     top_source_row = int(_as_float(top.get("_source_row"), 0))
     nearby = recent[
         (recent["_source_row"] != top_source_row)
@@ -300,12 +434,23 @@ def analyze_dataframe(
         ),
         evidence=EvidenceInfo(
             matchingTransactions=len(matching),
-            topConsensusScores=[
-                _as_float(score)
-                for score in ranked["consensus_anomaly_score"].head(10)
+            rankingWindowDays=30,
+            rankingPopulation=len(monthly_ranking),
+            rankingEntries=[
+                RankingEvidenceItem(
+                    transactionId=_transaction_id(row),
+                    name=_as_text(row.get("name"), _merchant(row)),
+                    score=_as_float(row.get("consensus_anomaly_score")),
+                    date=_format_date(row.get("transaction_date")),
+                    amount=_as_float(row.get("amount")),
+                    currency=_as_text(row.get("currency"), "CHF"),
+                    selected=_transaction_id(row) == alert.transactionId,
+                )
+                for _, row in monthly_ranking.head(10).iterrows()
             ],
             locationAvailable=False,
         ),
+        alertWindow=alert_window,
         users=_company_users(alert),
         transactions=transactions,
     )
@@ -319,3 +464,8 @@ def get_default_review() -> AnomalyReview:
         file_name=DEFAULT_DATASET.name,
         mode="snapshot",
     )
+
+
+@lru_cache(maxsize=1)
+def get_default_model_data() -> ModelAnalysisResponse:
+    return analyze_model_data(pd.read_csv(DEFAULT_DATASET))

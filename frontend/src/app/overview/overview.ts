@@ -1,10 +1,10 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { DashboardDto, MoneyDto, PulsePeriod } from '../core/api/banking-api.models';
 import { BankingApiService } from '../core/api/banking-api.service';
-import { ClientSessionService } from '../core/auth/client-session.service';
+import { LogoutButton } from '../core/auth/logout-button';
 import { formatMoney, toAttentionTransaction } from '../transactions';
 
 type TrendTone = 'good' | 'attention' | 'neutral';
@@ -113,7 +113,7 @@ const PERIOD_INSIGHTS: Readonly<Record<PulsePeriod, PeriodInsights>> = {
 };
 
 @Component({
-  imports: [RouterLink],
+  imports: [LogoutButton, RouterLink],
   selector: 'app-overview',
   styleUrl: './overview.scss',
   templateUrl: './overview.html',
@@ -121,8 +121,6 @@ const PERIOD_INSIGHTS: Readonly<Record<PulsePeriod, PeriodInsights>> = {
 export class Overview {
   private readonly api = inject(BankingApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
-  private readonly session = inject(ClientSessionService);
 
   protected readonly dashboard = signal<DashboardDto | null>(null);
   protected readonly period = signal<PulsePeriod>('month');
@@ -148,11 +146,6 @@ export class Overview {
 
   protected retry(): void {
     this.loadDashboard(this.period());
-  }
-
-  protected logout(): void {
-    this.session.logout();
-    void this.router.navigateByUrl('/login');
   }
 
   private loadDashboard(period: PulsePeriod): void {

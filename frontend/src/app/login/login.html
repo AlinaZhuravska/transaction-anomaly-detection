@@ -16,8 +16,8 @@
       </div>
     </div>
 
-    <form [formGroup]="form" (ngSubmit)="login()" novalidate>
-      <header><p>Welcome back</p><h2>Sign in to Pulse Bank</h2></header>
+    <section class="access-panel" aria-labelledby="access-title">
+      <header><p>Demo access</p><h2 id="access-title">Choose your banking view</h2></header>
 
       <fieldset>
         <legend>Choose your client type</legend>
@@ -31,20 +31,8 @@
         </div>
       </fieldset>
 
-      <label>
-        <span>Email address</span>
-        <input type="email" formControlName="email" autocomplete="username" placeholder="name@example.ch" />
-        @if (form.controls.email.touched && form.controls.email.invalid) { <small class="field-error">Enter a valid email address.</small> }
-      </label>
-
-      <label>
-        <span>Password</span>
-        <input type="password" formControlName="password" autocomplete="current-password" placeholder="Enter your password" />
-        @if (form.controls.password.touched && form.controls.password.invalid) { <small class="field-error">Password must contain at least four characters.</small> }
-      </label>
-
-      <button class="submit-button" type="submit">Continue as {{ selectedClient() === 'company' ? 'company client' : 'private client' }} <span aria-hidden="true">→</span></button>
-      <p class="demo-note">Demo access chooses the correct client workspace. Connect this screen to your identity provider before production.</p>
-    </form>
+      <button class="submit-button" type="button" (click)="login()">Open {{ selectedClient() === 'company' ? 'company banking' : 'private banking' }} <span aria-hidden="true">→</span></button>
+      <p class="demo-note">No credentials are needed for this demo. Production access will use the bank’s identity provider.</p>
+    </section>
   </section>
 </main>

@@ -1,8 +1,26 @@
-import { anomalyReview, type AnomalyReview } from "./anomaly-data";
+import { anomalyReview, type AnomalyReview, type MlAnalysisResponse } from "./anomaly-data";
 
 const apiBaseUrl = import.meta.env.VITE_ANOMALY_API_BASE_URL?.replace(/\/$/, "");
+const mlApiBaseUrl = (import.meta.env.VITE_ML_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
 export const isApiConfigured = Boolean(apiBaseUrl);
+
+export async function predictAccountCsv(file: File): Promise<MlAnalysisResponse> {
+  const body = new FormData();
+  body.append("file", file);
+
+  const response = await fetch(`${mlApiBaseUrl}/predict`, {
+    method: "POST",
+    body,
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || `Analysis failed with status ${response.status}`);
+  }
+
+  return (await response.json()) as MlAnalysisResponse;
+}
 
 export async function loadDefaultAnalysis(): Promise<AnomalyReview> {
   if (!apiBaseUrl) {

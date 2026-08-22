@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { DashboardDto } from '../core/api/banking-api.models';
 import { BankingApiService } from '../core/api/banking-api.service';
+import { LogoutButton } from '../core/auth/logout-button';
 import { formatTime } from '../transactions';
 
 interface ExplanationItem {
@@ -13,7 +14,7 @@ interface ExplanationItem {
 }
 
 @Component({
-  imports: [RouterLink],
+  imports: [LogoutButton, RouterLink],
   selector: 'app-pulse-explainer',
   styleUrl: './pulse-explainer.scss',
   templateUrl: './pulse-explainer.html',
