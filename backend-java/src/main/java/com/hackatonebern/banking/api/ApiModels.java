@@ -120,6 +120,13 @@ public final class ApiModels {
                     direction, bookedAt, status, attention, location, anomaly, decision
             );
         }
+
+        public TransactionDetail withAnalysis(Attention newAttention, Anomaly newAnomaly) {
+            return new TransactionDetail(
+                    id, accountId, merchantName, category, iconKey, amount,
+                    direction, bookedAt, status, newAttention, location, newAnomaly, userDecision
+            );
+        }
     }
 
     public record TopCategory(String name, Money amount) {

@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.analysis import router as analysis_router
+from app.api.prediction import router as prediction_router
 from app.api.scenarios import router as scenarios_router
 from app.config import get_settings
 from app.services.loader import initialize_store
@@ -37,6 +38,7 @@ app.add_middleware(
 )
 app.include_router(analysis_router, prefix=settings.api_prefix)
 app.include_router(scenarios_router, prefix=settings.api_prefix)
+app.include_router(prediction_router)
 
 
 @app.get("/health", tags=["system"])

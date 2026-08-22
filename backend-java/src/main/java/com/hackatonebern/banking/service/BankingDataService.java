@@ -1,6 +1,10 @@
 package com.hackatonebern.banking.service;
 
 import com.hackatonebern.banking.api.ApiModels.*;
+import com.hackatonebern.banking.integration.ml.MlApiModels.PredictionContext;
+import com.hackatonebern.banking.integration.ml.MlApiModels.PredictionRequest;
+import com.hackatonebern.banking.integration.ml.MlApiModels.PredictionResponse;
+import com.hackatonebern.banking.integration.ml.MlPredictionClient;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
@@ -18,15 +22,25 @@ public class BankingDataService {
             "usr_mira_001", "Mira", "Europe/Zurich", "en-CH"
     );
 
+    private final MlPredictionClient mlPredictionClient;
     private final Map<String, TransactionDetail> transactions = new ConcurrentHashMap<>();
+    private final Map<String, PredictionResponse> predictionCache = new ConcurrentHashMap<>();
+    private final Map<String, PredictionContext> predictionContexts;
     private final List<Account> accounts;
     private final List<Subscription> subscriptions;
 
-    public BankingDataService() {
+    public BankingDataService(MlPredictionClient mlPredictionClient) {
+        this.mlPredictionClient = mlPredictionClient;
         transactions.put("apple-store", appleStoreTransaction());
         transactions.put("uber", uberTransaction());
         transactions.put("spotify", spotifyTransaction());
         transactions.put("salary", salaryTransaction());
+
+        predictionContexts = Map.of(
+                "apple-store", new PredictionContext(24300L, null, 3, 0.0, 8.0),
+                "uber", new PredictionContext(5210L, null, 18, 28.0, 8.0),
+                "spotify", new PredictionContext(null, 790L, 12, null, null)
+        );
 
         accounts = List.of(
                 new Account(
@@ -76,9 +90,9 @@ public class BankingDataService {
                 money(842050),
                 pulse,
                 List.of(
-                        requireTransaction("apple-store").asListItem(),
-                        requireTransaction("uber").asListItem(),
-                        requireTransaction("spotify").asListItem()
+                        transaction("apple-store").asListItem(),
+                        transaction("uber").asListItem(),
+                        transaction("spotify").asListItem()
                 )
         );
     }
@@ -91,10 +105,10 @@ public class BankingDataService {
         requireAccount(accountId);
         if (accountId.equals("everyday")) {
             return List.of(
-                    requireTransaction("apple-store").asListItem(),
-                    requireTransaction("uber").asListItem(),
-                    requireTransaction("salary").asListItem(),
-                    requireTransaction("spotify").asListItem()
+                    transaction("apple-store").asListItem(),
+                    transaction("uber").asListItem(),
+                    transaction("salary").asListItem(),
+                    transaction("spotify").asListItem()
             );
         }
         if (accountId.equals("savings")) {
@@ -122,7 +136,26 @@ public class BankingDataService {
     }
 
     public TransactionDetail transaction(String transactionId) {
-        return requireTransaction(transactionId);
+        TransactionDetail transaction = requireTransaction(transactionId);
+        if (transaction.anomaly() == null) {
+            return transaction;
+        }
+
+        PredictionResponse cached = predictionCache.get(transactionId);
+        if (cached != null) {
+            return withPrediction(transaction, cached);
+        }
+
+        PredictionContext context = predictionContexts.getOrDefault(
+                transactionId,
+                PredictionContext.empty()
+        );
+        return mlPredictionClient.predict(PredictionRequest.from(transaction, context))
+                .map(prediction -> {
+                    predictionCache.put(transactionId, prediction);
+                    return withPrediction(transaction, prediction);
+                })
+                .orElse(transaction);
     }
 
     public DailyActivitySummary activitySummary(String date) {
@@ -231,6 +264,40 @@ public class BankingDataService {
             throw new ResourceNotFoundException("Transaction not found: " + transactionId);
         }
         return transaction;
+    }
+
+    private TransactionDetail withPrediction(
+            TransactionDetail transaction,
+            PredictionResponse prediction
+    ) {
+        List<TransactionFactor> factors = prediction.factors().stream()
+                .map(factor -> new TransactionFactor(
+                        factor.type(),
+                        factor.result(),
+                        factor.description(),
+                        factor.detail(),
+                        factor.unusual()
+                ))
+                .toList();
+        Attention attention = prediction.level().equals("normal")
+                ? null
+                : new Attention(
+                        prediction.score(),
+                        prediction.level(),
+                        factors.stream()
+                                .filter(TransactionFactor::unusual)
+                                .findFirst()
+                                .map(TransactionFactor::description)
+                                .orElse(prediction.label())
+                );
+        Anomaly anomaly = new Anomaly(
+                prediction.score(),
+                prediction.level(),
+                prediction.label(),
+                prediction.explanation(),
+                factors
+        );
+        return transaction.withAnalysis(attention, anomaly);
     }
 
     private Subscription requireSubscription(String subscriptionId) {
