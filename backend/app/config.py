@@ -1,3 +1,5 @@
+"""Diese Datei enthält die wichtigsten Einstellungen des MVP, 
+zum Beispiel Firma, Kontostand, Liquiditätspuffer und Datenpfade."""
 from functools import lru_cache
 from pathlib import Path
 

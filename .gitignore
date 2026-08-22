@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+build/
+dist/
+
+# Virtuelle Python-Umgebungen
+.venv/
+venv/
+env/
+
+# Tests und Code-Analyse
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Umgebungsvariablen und Geheimnisse
+.env
+.env.*
+!.env.example
+
+
+
+
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Frontend
+node_modules/
+frontend/dist/

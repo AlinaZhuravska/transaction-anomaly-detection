@@ -1,3 +1,5 @@
+"""Diese Datei prüft und vereinheitlicht die Transaktionsdaten. 
+Dadurch können alle weiteren Analysen mit sauberen Daten arbeiten."""
 from __future__ import annotations
 
 import numpy as np
@@ -59,7 +61,8 @@ def normalize_transactions(raw: pd.DataFrame) -> pd.DataFrame:
 
     missing = REQUIRED_HEADERS - set(df.columns)
     if missing:
-        raise ValueError(f"Missing required CSV columns: {', '.join(sorted(missing))}")
+        raise ValueError(
+            f"Missing required CSV columns: {', '.join(sorted(missing))}")
 
     defaults: dict[str, object] = {
         "source_label": "",
@@ -97,7 +100,8 @@ def normalize_transactions(raw: pd.DataFrame) -> pd.DataFrame:
     allowed_types = {"income", "expense", "transfer"}
     unknown_types = sorted(set(df["type"]) - allowed_types)
     if unknown_types:
-        raise ValueError(f"Unsupported transaction types: {', '.join(unknown_types)}")
+        raise ValueError(
+            f"Unsupported transaction types: {', '.join(unknown_types)}")
 
     for column in ("transaction_date", "value_date"):
         parsed = pd.to_datetime(df[column], errors="coerce")
@@ -148,7 +152,8 @@ def normalize_transactions(raw: pd.DataFrame) -> pd.DataFrame:
         df["counterparty"].ne(""), fallback_counterparty
     )
     df["counterparty_normalized"] = (
-        df["counterparty"].str.casefold().str.replace(r"[^a-z0-9äöü]+", " ", regex=True).str.strip()
+        df["counterparty"].str.casefold().str.replace(
+            r"[^a-z0-9äöü]+", " ", regex=True).str.strip()
     )
 
     dedupe_columns = [

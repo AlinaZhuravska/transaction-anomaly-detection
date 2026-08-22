@@ -1,3 +1,5 @@
+"""Diese Datei erkennt regelmässige Einnahmen und Ausgaben. 
+Sie findet auch fehlende Zahlungen und gestiegene Kosten."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -87,7 +89,8 @@ def detect_recurring_patterns(
         interval_score = max(0.0, 1 - interval_mad / max(1, median_interval))
         amount_score = max(0.0, 1 - amount_mad / max(1, median_amount))
         confidence = round(
-            100 * (0.45 * occurrence_score + 0.30 * interval_score + 0.25 * amount_score)
+            100 * (0.45 * occurrence_score + 0.30 *
+                   interval_score + 0.25 * amount_score)
         )
 
         counterparty = str(group.iloc[-1]["counterparty"])

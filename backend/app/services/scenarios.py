@@ -1,3 +1,4 @@
+"""Diese Datei berechnet Was-wäre-wenn-Szenarien und vergleicht sie mit der ursprünglichen Prognose."""
 from __future__ import annotations
 
 from datetime import timedelta

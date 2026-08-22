@@ -1,3 +1,5 @@
+"""Diese Datei startet die FastAPI-Anwendung und verbindet alle API-Endpunkte.
+ So kann das Frontend Analysen und Szenarien abrufen."""
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI

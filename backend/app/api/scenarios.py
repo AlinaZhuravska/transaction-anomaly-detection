@@ -1,3 +1,5 @@
+"""Diese Datei stellt den Endpunkt für Was-wäre-wenn-Szenarien bereit. 
+Der Benutzer kann Zahlungsdaten oder Beträge verändern."""
 from fastapi import APIRouter, HTTPException
 
 from app.config import get_settings

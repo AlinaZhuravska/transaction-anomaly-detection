@@ -1,3 +1,4 @@
+"""Diese Datei berechnet die mögliche Entwicklung der Liquidität für 30, 60 oder 90 Tage."""
 from __future__ import annotations
 
 import calendar

@@ -1,3 +1,4 @@
+"""Diese Datei lädt CSV-Dateien und verbindet Transaktionen aus mehreren Konten."""
 from __future__ import annotations
 
 from io import BytesIO
@@ -39,7 +40,8 @@ def load_paths(paths: list[Path]) -> pd.DataFrame:
 
 
 def discover_default_paths(settings: Settings) -> list[Path]:
-    named_paths = [settings.data_dir / name for name in settings.default_csv_files]
+    named_paths = [settings.data_dir /
+                   name for name in settings.default_csv_files]
     existing_named_paths = [path for path in named_paths if path.is_file()]
     if existing_named_paths:
         return existing_named_paths

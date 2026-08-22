@@ -1,3 +1,5 @@
+"""Diese Datei stellt Endpunkte für CSV-Import, 
+Finanzanalyse und Dashboard-Daten bereit."""
 from __future__ import annotations
 
 import pandas as pd
@@ -21,9 +23,11 @@ router = APIRouter(tags=["analysis"])
 async def import_transactions(
     files: list[UploadFile] = File(...),
 ) -> ImportResponse:
-    csv_files = [file for file in files if file.filename and file.filename.lower().endswith(".csv")]
+    csv_files = [
+        file for file in files if file.filename and file.filename.lower().endswith(".csv")]
     if not csv_files:
-        raise HTTPException(status_code=400, detail="Upload at least one CSV file.")
+        raise HTTPException(
+            status_code=400, detail="Upload at least one CSV file.")
 
     frames: list[pd.DataFrame] = []
     try:

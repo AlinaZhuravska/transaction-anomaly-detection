@@ -1,3 +1,5 @@
+"""Diese Datei erstellt maximal drei wichtige Decision Cards mit Risiko,
+ Ursache, Confidence, Belegen und möglichen Optionen."""
 from __future__ import annotations
 
 from datetime import date
@@ -171,7 +173,8 @@ def build_dashboard(
             for event in forecast.events
             if event.date <= shortfall_date and event.amount < 0
         ]
-        driver_events = sorted(driver_events, key=lambda event: event.amount)[:3]
+        driver_events = sorted(
+            driver_events, key=lambda event: event.amount)[:3]
         cause = ", ".join(
             f"{event.counterparty}: {format_chf(abs(event.amount))}"
             for event in driver_events

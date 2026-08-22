@@ -1,3 +1,5 @@
+"""Diese Datei beschreibt die Daten für Anfragen und Antworten. 
+So erhalten Frontend und Backend immer eine klare und gleiche Struktur."""
 from datetime import date
 from typing import Literal
 
