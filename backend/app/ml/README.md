@@ -1,311 +1,479 @@
-# Multi-Model Transaction Anomaly Detection
+# MULTI-MODEL TRANSACTION ANOMALY DETECTION
 
-<div align="center">
+Hackathon prototype for detecting unusual patterns in banking transactions using **unsupervised machine learning**.
 
-**Unsupervised ML for detecting unusual banking transaction behaviour**
-
-![Status](https://img.shields.io/badge/Status-Hackathon_MVP-success?style=flat-square)
-![Learning](https://img.shields.io/badge/Learning-Unsupervised-blue?style=flat-square)
-![Models](https://img.shields.io/badge/Models-3-orange?style=flat-square)
-![Output](https://img.shields.io/badge/Output-Anomaly_Ranking-purple?style=flat-square)
-
-</div>
 
 ---
 
-## Overview
+# OVERVIEW
 
-The system detects unusual patterns in banking transactions using **unsupervised machine learning**.
+The system does NOT rely on predefined fraud rules or labelled fraud examples.
 
-It does **not** rely on predefined fraud rules or labelled fraud examples.
+Instead, multiple unsupervised models independently learn patterns from the available transaction history and rank transactions according to how unusual they appear.
 
-Instead, three independent models learn transaction behaviour from the available account history and rank transactions according to how unusual they appear.
+The goal is NOT to claim that a transaction is fraudulent.
 
-> [!IMPORTANT]
-> An anomaly is **not automatically fraud**.  
-> The system highlights transactions that may deserve further human investigation.
+The goal is to:
 
----
+> IDENTIFY TRANSACTIONS THAT DIFFER FROM THE OBSERVED ACCOUNT BEHAVIOUR AND MAY DESERVE FURTHER INVESTIGATION.
 
-## Core Idea
+The system is designed as a **decision-support tool with human oversight**.
 
-Instead of trusting a single anomaly detector, the system compares **three different ML perspectives**:
-
-| Model | What it detects |
-|---|---|
-| **Isolation Forest** | Global outliers and unusual combinations of transaction features |
-| **Local Outlier Factor (LOF)** | Transactions that differ from similar nearby transactions |
-| **PCA Reconstruction** | Transactions that do not fit the common structure learned from the dataset |
-
-```mermaid
-flowchart TD
-    A[Transaction Data] --> B[Preprocessing]
-    B --> C1[Isolation Forest]
-    B --> C2[Local Outlier Factor]
-    B --> C3[PCA Reconstruction]
-
-    C1 --> D[Score Normalisation]
-    C2 --> D
-    C3 --> D
-
-    D --> E[Consensus Anomaly Score]
-    E --> F[Anomaly Ranking]
-    F --> G[Apertus Explanation]
-    G --> H[Human Analyst]
-```
 
 ---
 
-## Multi-Model Consensus
+# SUPPORTED ACCOUNT TYPES
 
-Each model produces its own anomaly score.
+The same ML engine is used for both PRIVATE and CORPORATE accounts.
 
-Because the three algorithms use different score scales, their raw results are converted into **percentile rankings between 0 and 1**.
+However, the datasets are analysed independently.
 
-The final score is calculated as:
 
-**Consensus Score = (Isolation Forest + LOF + PCA) / 3**
+## PRIVATE ACCOUNT
 
-The result is stored as:
+    File:
+    jeanine_2025_Account1_2025.csv
 
-`consensus_anomaly_score`
+    Transactions:
+    264
 
-> [!NOTE]
-> The consensus score represents **relative unusualness inside the dataset**.  
-> It is **not a fraud probability** and should not be presented as one.
 
-A higher score means that the transaction is considered more unusual by the ensemble.
+## CORPORATE ACCOUNT
+
+    File:
+    jeanine_2025_Account3_2025.csv
+
+    Transactions:
+    261
+
+
+IMPORTANT:
+
+    THE TWO DATASETS ARE NOT COMBINED.
+
+Each account is analysed against its own transaction behaviour.
+
+This allows the same anomaly-detection architecture to work across different account types without creating account-specific fraud rules.
+
 
 ---
 
-## Model Agreement
+# MODELS
 
-In addition to the consensus score, the system shows how many models independently consider the transaction highly unusual.
+The prototype combines THREE independent anomaly-detection perspectives.
+
+
+## 1. ISOLATION FOREST
+
+Isolation Forest searches for transactions that can be isolated from the rest of the dataset relatively easily.
+
+It is useful for identifying:
+
+    • global outliers
+    • unusual transaction combinations
+    • behaviour that differs strongly from the overall dataset
+
+
+Higher score:
+
+    MORE UNUSUAL
+
+
+---
+
+## 2. LOCAL OUTLIER FACTOR — LOF
+
+Local Outlier Factor compares each transaction with similar transactions in its local neighbourhood.
+
+A transaction can therefore be unusual compared with similar transactions even when it is not globally extreme.
+
+It is useful for detecting:
+
+    • local anomalies
+    • unusual behaviour inside otherwise similar transaction groups
+
+
+Higher score:
+
+    MORE UNUSUAL
+
+
+---
+
+## 3. PCA RECONSTRUCTION
+
+PCA learns common relationships between the behavioural transaction features.
+
+The model attempts to reconstruct each transaction from the learned structure.
+
+Transactions that cannot be reconstructed well receive a higher reconstruction error.
+
+It is useful for identifying:
+
+    • unusual feature combinations
+    • transactions that do not fit the general structural pattern
+
+
+Higher score:
+
+    MORE UNUSUAL
+
+
+---
+
+# BEHAVIOURAL FEATURES
+
+The ML models currently receive 13 numerical behavioural features.
+
+These features describe transaction behaviour.
+
+They do NOT contain predefined anomaly labels or fraud rules.
+
+
+## AMOUNT FEATURES
+
+    log_amount
+
+    amount_vs_counterparty_typical
+
+    amount_vs_type_typical
+
+
+## COUNTERPARTY BEHAVIOUR
+
+    counterparty_frequency_log
+
+    transactions_same_day
+
+    same_counterparty_same_day
+
+    counterparty_interval_regularity
+
+
+## CALENDAR FEATURES
+
+Month:
+
+    month_sin
+    month_cos
+
+Day of week:
+
+    day_of_week_sin
+    day_of_week_cos
+
+Day of month:
+
+    day_of_month_sin
+    day_of_month_cos
+
+
+---
+
+# RECURRING BEHAVIOUR
+
+The feature:
+
+    counterparty_interval_regularity
+
+describes how consistently transactions with the same counterparty repeat over time.
+
+For example, behaviour such as:
+
+    approximately every 30 days
+    approximately every 30 days
+    approximately every 30 days
+
+has low interval variation.
+
+Irregular behaviour such as:
+
+    after 3 days
+    after 80 days
+    after 7 days
+    after 120 days
+
+has higher interval variation.
+
+The system does NOT contain rules such as:
+
+    IF transaction == salary:
+        normal
+
+or:
+
+    IF amount > 5000:
+        anomaly
+
+Instead, the ML models decide whether the combination of behavioural features is unusual.
+
+
+---
+
+# PREPROCESSING
+
+The preprocessing layer converts raw transaction history into numerical behavioural features.
+
+The current preprocessing includes:
+
+    • amount normalization
+
+    • logarithmic transformation of transaction amounts
+
+    • comparison with typical counterparty amounts
+
+    • comparison with typical amounts for the transaction type
+
+    • counterparty frequency
+
+    • same-day activity
+
+    • repeated same-counterparty activity
+
+    • counterparty recurrence regularity
+
+    • cyclical calendar encoding
+
+    • missing-value imputation
+
+    • robust numerical scaling
+
+
+Numerical features are scaled using:
+
+    ROBUSTSCALER
+
+Missing numerical values are handled using:
+
+    SIMPLEIMPUTER
+    strategy = median
+
+
+IMPORTANT:
+
+The current implementation does NOT use one-hot encoding.
+
+Categorical information is used to build behavioural statistics, but categorical IDs themselves are not directly passed to the anomaly-detection models.
+
+
+---
+
+# CYCLICAL DATE ENCODING
+
+Calendar values are represented using sine and cosine pairs.
+
+This preserves cyclical relationships.
+
+For example:
+
+    December is close to January.
+
+    Sunday is close to Monday.
+
+The system uses:
+
+    month_sin
+    month_cos
+
+    day_of_week_sin
+    day_of_week_cos
+
+    day_of_month_sin
+    day_of_month_cos
+
+
+---
+
+# SCORE NORMALISATION
+
+Isolation Forest, LOF and PCA produce scores on different numerical scales.
+
+Their raw scores therefore cannot be directly compared.
+
+Each model score is converted into a percentile ranking between:
+
+    0 AND 1
+
+
+Interpretation:
+
+    HIGHER VALUE = MORE UNUSUAL RELATIVE TO THIS DATASET
+
 
 Example:
 
-**3 / 3 models agree**
+    0.98
 
-This indicates strong agreement between the three anomaly detection approaches.
+means that the transaction is located near the unusual end of the model's ranking.
 
-Another transaction may show:
+It does NOT mean:
 
-**1 / 3 models agree**
+    98% FRAUD PROBABILITY
 
-This means the models interpret the transaction differently.
-
-> [!TIP]
-> Model disagreement is useful information.  
-> Instead of hiding uncertainty, the UI can explicitly recommend **human review**.
 
 ---
 
-## Dataset
+# MULTI-MODEL CONSENSUS
 
-The current hackathon prototype uses **261 transactions from a 2025 account history**.
+Each model independently produces an anomaly score.
 
-Available fields include:
+After percentile normalisation, the system has:
 
-| Field | Description |
-|---|---|
-| `name` | Transaction / merchant name |
-| `type` | expense, income or transfer |
-| `source_id` | Source account identifier |
-| `source_label` | Source account label |
-| `target_id` | Target identifier |
-| `target_label` | Target label |
-| `transaction_date` | Transaction date |
-| `value_date` | Value date |
-| `amount` | Transaction amount |
-| `currency` | Transaction currency |
-| `status` | Transaction status |
-| `exchange_rate` | Exchange rate |
-| `base_amount` | Amount in base currency |
-| `base_currency` | Base currency |
-| `description` | Optional description |
+    isolation_score
 
-Transaction types:
+    lof_score
 
-- `expense`
-- `income`
-- `transfer`
+    pca_score
 
-No fraud or anomaly labels are available.
 
-This makes the task suitable for **unsupervised anomaly detection**.
+The final score is calculated using the MEDIAN:
 
----
+    CONSENSUS SCORE
+    =
+    MEDIAN(
+        ISOLATION FOREST,
+        LOF,
+        PCA
+    )
 
-## Preprocessing
 
-The preprocessing layer converts raw banking data into a numerical representation that the ML models can understand.
+The result is returned as:
 
-It includes:
+    consensus_anomaly_score
 
-- numerical feature scaling;
-- categorical one-hot encoding;
-- date conversion;
-- removal of empty or constant columns.
 
-Dates can be represented using neutral calendar features such as:
+WHY MEDIAN?
 
-- `month`
-- `day_of_week`
-- `day_of_month`
+Using the median prevents a single model from dominating the final result.
 
-> [!IMPORTANT]
-> Preprocessing does **not** define business anomaly rules such as:
->
-> `amount > 5000 = anomaly`
->
-> The models learn unusual patterns from the transaction data themselves.
+Example:
+
+    Isolation Forest = 0.98
+
+    LOF              = 0.95
+
+    PCA              = 0.20
+
+
+The consensus is:
+
+    0.95
+
+
+Two models strongly identify unusual behaviour.
+
+One model disagrees.
+
+The disagreement is preserved instead of allowing the low PCA score to strongly reduce the final result.
+
 
 ---
 
-## Output
+# MODEL AGREEMENT
 
-For every transaction, the ML module returns:
+The response also contains:
+
+    model_agreement
+
+
+This value indicates how many models place the transaction approximately in the TOP 10% of their anomaly ranking.
+
+Possible values:
+
+    0
+    1
+    2
+    3
+
+
+Examples:
+
+    model_agreement = 3
+
+means:
+
+    ALL 3 MODELS STRONGLY IDENTIFY THE TRANSACTION AS UNUSUAL
+
+
+    model_agreement = 2
+
+means:
+
+    2 OF 3 MODELS STRONGLY IDENTIFY THE TRANSACTION AS UNUSUAL
+
+
+    model_agreement = 1
+
+means:
+
+    ONLY 1 MODEL PRODUCES A STRONG ANOMALY SIGNAL
+
+
+Model disagreement is NOT automatically an error.
+
+Different models intentionally look for different types of unusual behaviour.
+
+This disagreement can itself be useful information for a human analyst.
+
+
+---
+
+# ANOMALY RANK
+
+Every transaction receives:
+
+    anomaly_rank
+
+
+Interpretation:
+
+    RANK 1
+    =
+    strongest anomaly group
+
+    RANK 2
+    =
+    next strongest anomaly group
+
+    RANK 3
+    =
+    next group
+
+
+Transactions with identical consensus scores can receive the same rank.
+
+The ranking uses DENSE ranking.
+
+
+Example:
+
+    Transaction A → Rank 1
+    Transaction B → Rank 1
+    Transaction C → Rank 2
+
+
+---
+
+# OUTPUT
+
+For every transaction, the ML module returns the original transaction fields plus ML analysis fields.
+
+
+Example:
 
 ```json
 {
-  "isolation_score": 0.94,
-  "lof_score": 0.88,
-  "pca_score": 0.91,
-  "consensus_anomaly_score": 0.91,
-  "anomaly_rank": 1,
-  "model_agreement": 3
+    "name": "Swiss Intl. Airlines 2025-09-18",
+    "type": "expense",
+    "transaction_date": "2025-09-18",
+    "amount": 1766.50,
+    "currency": "CHF",
+
+    "isolation_score": 0.98,
+    "lof_score": 0.97,
+    "pca_score": 0.12,
+
+    "consensus_anomaly_score": 0.97,
+    "model_agreement": 2,
+    "anomaly_rank": 1
 }
-```
-
-### Output Meaning
-
-| Field | Meaning |
-|---|---|
-| `isolation_score` | Relative anomaly ranking from Isolation Forest |
-| `lof_score` | Relative anomaly ranking from LOF |
-| `pca_score` | Relative anomaly ranking from PCA |
-| `consensus_anomaly_score` | Combined score from all three models |
-| `anomaly_rank` | Position among the most unusual transactions |
-| `model_agreement` | Number of models that strongly agree: 0–3 |
-
----
-
-## Explainability with Apertus
-
-Machine learning is responsible for **detecting anomalies**.
-
-Apertus v1.5 is used only as an optional **explanation layer**.
-
-The LLM receives structured information after the ML analysis and converts technical model output into a short, human-readable explanation.
-
-Example:
-
-> **Why was this transaction highlighted?**  
-> All three anomaly detection models ranked this transaction as highly unusual compared with the surrounding transaction history.
-
-> [!CAUTION]
-> Apertus does **not** decide whether a transaction is anomalous.  
-> It must not calculate the anomaly score or invent fraud conclusions.
-
----
-
-## Architecture
-
-```text
-CSV Transaction Data
-        ↓
-Preprocessing
-        ↓
-┌──────────────┬──────────────┬──────────────┐
-│ Isolation    │ LOF          │ PCA          │
-│ Forest       │              │ Reconstruction│
-└──────────────┴──────────────┴──────────────┘
-        ↓
-Score Normalisation
-        ↓
-Consensus Anomaly Score
-        ↓
-Anomaly Ranking + Model Agreement
-        ↓
-Apertus Explanation
-        ↓
-Frontend Visualisation
-        ↓
-Human Analyst
-```
-
----
-
-## Tech Stack
-
-| Area | Technology | Purpose |
-|---|---|---|
-| **Language** | Python | ML implementation |
-| **Data** | pandas, NumPy | Data loading and transformation |
-| **Machine Learning** | scikit-learn | Isolation Forest, LOF and PCA |
-| **API Integration** | FastAPI backend | Exposes ML results to the frontend |
-| **AI Explanation** | Apertus v1.5 API | Human-readable explanations |
-
----
-
-## ML Module Structure
-
-```text
-ml/
-├── __init__.py
-├── anomaly_detector.py
-├── preprocessing.py
-├── ensemble.py
-│
-├── models/
-│   ├── __init__.py
-│   ├── isolation_forest.py
-│   ├── lof.py
-│   └── pca.py
-│
-├── tests/
-│   └── test_smoke.py
-│
-└── README.md
-```
-
-The backend only needs to call:
-
-```python
-from ml import detect_anomalies
-
-result = detect_anomalies(df)
-```
-
----
-
-## Hackathon MVP Goals
-
-- [x] No labelled fraud data required
-- [x] No hard-coded fraud thresholds
-- [x] Three independent anomaly detection approaches
-- [x] Normalised anomaly ranking
-- [x] Multi-model consensus
-- [x] Model agreement indicator
-- [ ] Apertus explanation integration
-- [ ] Frontend anomaly visualisation
-- [ ] End-to-end demo
-
----
-
-## Important Limitations
-
-> [!WARNING]
-> The prototype detects **unusual transaction behaviour**, not confirmed fraud.
-
-The system is designed as a **decision-support tool**.
-
-Final judgement remains with a human analyst.
-
----
-
-<div align="center">
-
-**One model can be wrong. Three perspectives make anomalies easier to investigate.**
-
-</div>
