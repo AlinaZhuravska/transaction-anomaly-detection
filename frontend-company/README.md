@@ -9,7 +9,11 @@ Alternative standalone frontend for the Bern hackathon anomaly-detection flow. I
 3. Administrator reviews the affected account's recent transactions.
 4. Administrator opens the highlighted anomaly and sees model evidence.
 
-The demo uses the real model result for `jeanine_2025_Account3_2025.csv`: 261 transactions, 15 fields, with `Apartment in Vesterboro, AirBnB` ranked #1 by the three-detector ensemble. Company-directory names and roles are UI fixtures joined through `account_id`.
+The demo uses the current model snapshot for `jeanine_2025_Account3_2025.csv`:
+261 transactions and 15 source fields. The copied three-detector ensemble ranks a
+CHF 1,766.50 Swiss Intl. Airlines transaction first, with agreement from 2 of 3
+models. Company-directory names and roles are fictional UI metadata joined
+through `account_id`.
 
 ## Run locally
 
@@ -24,11 +28,18 @@ Create `.env.local` only when a backend is available:
 VITE_ANOMALY_API_BASE_URL=http://localhost:8000
 ```
 
-Without that variable, CSV upload runs in demo mode and keeps the built-in model result.
+Without that variable, the app keeps the same built-in model snapshot. No result
+is presented as a fraud probability or automated fraud decision.
 
 ## Backend integration
 
-The client sends a multipart request to:
+On startup the client requests:
+
+```text
+GET {VITE_ANOMALY_API_BASE_URL}/api/anomalies/default
+```
+
+For a new analysis the client sends:
 
 ```text
 POST {VITE_ANOMALY_API_BASE_URL}/api/anomalies/upload

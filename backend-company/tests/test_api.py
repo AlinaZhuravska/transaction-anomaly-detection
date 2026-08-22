@@ -36,6 +36,9 @@ def test_default_analysis_uses_nivo_company_directory() -> None:
     assert body["dataset"]["columns"] == 15
     assert body["analysis"]["mode"] == "snapshot"
     assert body["alert"]["rank"] == 1
+    assert body["evidence"]["matchingTransactions"] == 4
+    assert len(body["evidence"]["topConsensusScores"]) == 10
+    assert body["evidence"]["locationAvailable"] is False
     assert body["users"][0]["name"] == "Jane Doe"
 
     serialized = response.text.lower()
@@ -80,4 +83,3 @@ def test_upload_rejects_non_company_account() -> None:
     assert response.json()["detail"] == (
         "This isolated company application accepts Account3 data only."
     )
-

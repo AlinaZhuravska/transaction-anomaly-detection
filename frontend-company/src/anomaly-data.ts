@@ -28,6 +28,19 @@ export interface TransactionRecord {
 }
 
 export interface AnomalyReview {
+  company: {
+    name: string;
+    bankAdministrator: string;
+    affectedUser: string;
+    account: string;
+  };
+  analysis: {
+    status: "completed";
+    mode: "snapshot" | "live";
+    modelVersion: string;
+    featureSetVersion: string;
+    analyzedAt: string;
+  };
   dataset: {
     fileName: string;
     account: string;
@@ -54,141 +67,175 @@ export interface AnomalyReview {
     localOutlierFactor: number;
     pcaReconstruction: number;
   };
+  evidence: {
+    matchingTransactions: number;
+    topConsensusScores: number[];
+    locationAvailable: boolean;
+  };
   users: CompanyUser[];
   transactions: TransactionRecord[];
 }
 
 export const anomalyReview: AnomalyReview = {
+  company: {
+    name: "Nivo AG",
+    bankAdministrator: "Jeanine Keller",
+    affectedUser: "Jane Doe",
+    account: "Account3 · KK-Konto",
+  },
+  analysis: {
+    status: "completed",
+    mode: "snapshot",
+    modelVersion: "feature-ml@436c20c",
+    featureSetVersion: "behavioral-12-v1",
+    analyzedAt: "2026-08-22T00:00:00Z",
+  },
   dataset: {
     fileName: "jeanine_2025_Account3_2025.csv",
     account: "Account3 / KK-Konto",
-    ownerLabel: "Jeanine",
+    ownerLabel: "Jane Doe",
     period: "2025",
     rows: 261,
     columns: 15,
   },
   alert: {
-    transactionId: "tx-2025-05-02-airbnb",
-    title: "Apartment in Vesterboro, AirBnB",
-    merchant: "AirBnB",
-    date: "02 May 2025",
-    amount: "EUR 535.15",
-    baseAmount: "CHF 535.15",
+    transactionId: "tx-2025-09-18-swiss-intl-airlines-184",
+    title: "Swiss Intl. Airlines 2025-09-18",
+    merchant: "Swiss Intl. Airlines",
+    date: "18 Sep 2025",
+    amount: "CHF 1,766.50",
+    baseAmount: "CHF 1,766.50",
     exchangeRate: 1,
-    consensus: 0.971903,
+    consensus: 0.9942528735632183,
     rank: 1,
     population: 261,
-    agreement: 3,
+    agreement: 2,
   },
   scores: {
-    isolationForest: 0.996169,
-    localOutlierFactor: 0.91954,
-    pcaReconstruction: 1,
+    isolationForest: 0.9942528735632183,
+    localOutlierFactor: 0.9942528735632183,
+    pcaReconstruction: 0.06321839080459771,
+  },
+  evidence: {
+    matchingTransactions: 4,
+    topConsensusScores: [
+      0.9942528735632183,
+      0.9942528735632183,
+      0.9942528735632183,
+      0.9942528735632183,
+      0.9712643678160919,
+      0.9712643678160919,
+      0.9712643678160919,
+      0.9712643678160919,
+      0.946360153256705,
+      0.9386973180076629,
+    ],
+    locationAvailable: false,
   },
   users: [
     {
-      id: "jeanine",
-      initials: "JE",
-      name: "Jeanine",
-      role: "Finance administrator",
-      access: "Payments & account review",
+      id: "jane-doe",
+      initials: "JD",
+      name: "Jane Doe",
+      role: "Finance manager",
+      access: "Corporate payments & approvals",
       account: "Account3 · KK-Konto",
-      activity: "AirBnB · 02 May 2025",
-      amount: "EUR 535.15",
+      activity: "Swiss Intl. Airlines · 18 Sep 2025",
+      amount: "CHF 1,766.50",
       detail: "Anomaly rank #1",
       status: "anomaly",
     },
     {
-      id: "alex",
+      id: "alex-morgan",
       initials: "AM",
       name: "Alex Morgan",
       role: "Operations manager",
-      access: "Transfers & approvals",
-      account: "Account1 · Privatkonto",
-      activity: "Kreditkarten-Zahlung · 23 Dec 2025",
-      amount: "CHF 287.95",
-      detail: "Reference activity",
-      status: "reference",
-    },
-    {
-      id: "samira",
-      initials: "SK",
-      name: "Samira Keller",
-      role: "Accountant",
-      access: "Expenses & reporting",
-      account: "Expense card pool",
-      activity: "No model-ranked activity",
-      amount: "Normal",
+      access: "Purchase approvals",
+      account: "Corporate directory access",
+      activity: "No flagged account activity",
+      amount: "No alert",
       detail: "Company directory context",
       status: "reference",
     },
     {
-      id: "luca",
+      id: "samira-keller",
+      initials: "SK",
+      name: "Samira Keller",
+      role: "Accountant",
+      access: "Expenses & reporting",
+      account: "Corporate directory access",
+      activity: "No flagged account activity",
+      amount: "No alert",
+      detail: "Company directory context",
+      status: "reference",
+    },
+    {
+      id: "luca-frei",
       initials: "LF",
       name: "Luca Frei",
       role: "Company viewer",
       access: "Read-only",
-      account: "No payment account",
+      account: "No linked payment account",
       activity: "No transaction activity",
-      amount: "Normal",
+      amount: "No alert",
       detail: "Company directory context",
       status: "reference",
     },
   ],
   transactions: [
     {
-      id: "tx-2025-05-02-airbnb",
-      title: "Apartment in Vesterboro, AirBnB",
+      id: "tx-2025-09-18-swiss-intl-airlines-184",
+      title: "Swiss Intl. Airlines 2025-09-18",
       type: "expense",
       source: "Account3 · KK-Konto",
-      target: "AirBnB",
-      date: "02 May 2025",
-      amount: "EUR 535.15",
-      baseAmount: "CHF 535.15",
+      target: "Swiss Intl. Airlines",
+      date: "18 Sep 2025",
+      amount: "CHF 1,766.50",
+      baseAmount: "CHF 1,766.50",
       status: "anomaly",
     },
     {
-      id: "tx-2025-05-02-amazon",
-      title: "Bestellung Amazon 2",
+      id: "tx-2025-09-18-swiss-intl-airlines-191",
+      title: "Swiss Intl. Airlines 2025-09-18 #8",
       type: "expense",
       source: "Account3 · KK-Konto",
-      target: "Amazon",
-      date: "02 May 2025",
-      amount: "EUR 122.39",
-      baseAmount: "CHF 122.39",
+      target: "Swiss Intl. Airlines",
+      date: "18 Sep 2025",
+      amount: "CHF 98.00",
+      baseAmount: "CHF 98.00",
       status: "settled",
     },
     {
-      id: "tx-2025-04-28-luce",
-      title: "Ristorante Luce",
-      type: "expense",
-      source: "Account3 · KK-Konto",
-      target: "Ristorante Luce",
-      date: "28 Apr 2025",
-      amount: "CHF 63.90",
-      baseAmount: "CHF 63.90",
-      status: "settled",
-    },
-    {
-      id: "tx-2025-04-26-paypal",
-      title: "Paypal",
+      id: "tx-2025-09-18-paypal-183",
+      title: "Paypal 2025-09-18",
       type: "expense",
       source: "Account3 · KK-Konto",
       target: "Paypal",
-      date: "26 Apr 2025",
-      amount: "CHF 249.80",
-      baseAmount: "CHF 249.80",
+      date: "18 Sep 2025",
+      amount: "CHF 67.00",
+      baseAmount: "CHF 67.00",
       status: "settled",
     },
     {
-      id: "tx-2025-04-25-amazon",
+      id: "tx-2025-09-18-amazon-182",
       title: "Bestellung Amazon 2",
       type: "expense",
       source: "Account3 · KK-Konto",
       target: "Amazon",
-      date: "25 Apr 2025",
-      amount: "EUR 69.90",
-      baseAmount: "CHF 69.90",
+      date: "18 Sep 2025",
+      amount: "EUR 134.68",
+      baseAmount: "CHF 134.68",
+      status: "settled",
+    },
+    {
+      id: "tx-2025-09-18-kk-konto-193",
+      title: "MANDARIN ORIENTAL LV LAS VEGAS NV 2025-09-18 #2",
+      type: "income",
+      source: "MANDARIN_ORIENTAL_LV_LAS_VEGAS_NV · Mandarin Oriental, Las Vegas",
+      target: "Mandarin Oriental, Las Vegas",
+      date: "18 Sep 2025",
+      amount: "CHF 367.29",
+      baseAmount: "CHF 367.29",
       status: "settled",
     },
   ],

@@ -53,6 +53,12 @@ class ScoreInfo(BaseModel):
     pcaReconstruction: float
 
 
+class EvidenceInfo(BaseModel):
+    matchingTransactions: int
+    topConsensusScores: list[float]
+    locationAvailable: bool
+
+
 class CompanyUser(BaseModel):
     id: str
     initials: str
@@ -84,6 +90,7 @@ class AnomalyReview(BaseModel):
     dataset: DatasetInfo
     alert: AlertInfo
     scores: ScoreInfo
+    evidence: EvidenceInfo
     users: list[CompanyUser]
     transactions: list[TransactionRecord]
 
@@ -94,4 +101,3 @@ class ModelStatus(BaseModel):
     featureSetVersion: str
     defaultDataset: str
     account: str
-

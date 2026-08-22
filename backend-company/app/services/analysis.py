@@ -15,6 +15,7 @@ from app.schemas import (
     CompanyInfo,
     CompanyUser,
     DatasetInfo,
+    EvidenceInfo,
     ScoreInfo,
     TransactionRecord,
 )
@@ -115,14 +116,19 @@ def _transaction_id(row: pd.Series) -> str:
 
 
 def _merchant(row: pd.Series) -> str:
-    if _as_text(row.get("source_id")) == EXPECTED_ACCOUNT_ID:
+    source_id = _as_text(row.get("source_id"))
+    if source_id == EXPECTED_ACCOUNT_ID:
         return _as_text(row.get("target_label"), "Unknown counterparty")
+    if source_id == "Account1":
+        return "External settlement account"
     return _as_text(row.get("source_label"), "Unknown counterparty")
 
 
 def _source_label(row: pd.Series) -> str:
     source_id = _as_text(row.get("source_id"), "Unknown")
     source_label = _as_text(row.get("source_label"), "Unknown")
+    if source_id == "Account1":
+        return "External settlement account"
     return f"{source_id} · {source_label}"
 
 
@@ -243,7 +249,10 @@ def analyze_dataframe(
     recent = recent.sort_values("_sort_date", ascending=False)
 
     top_source_row = int(_as_float(top.get("_source_row"), 0))
-    nearby = recent[recent["_source_row"] != top_source_row].head(4)
+    nearby = recent[
+        (recent["_source_row"] != top_source_row)
+        & (recent["anomaly_rank"] != alert.rank)
+    ].head(4)
     transactions = [_transaction_record(top, anomaly=True)]
     transactions.extend(
         _transaction_record(row, anomaly=False)
@@ -257,6 +266,14 @@ def analyze_dataframe(
         period = str(int(years.min()))
     else:
         period = f"{int(years.min())}–{int(years.max())}"
+
+    matching = source[
+        source["target_label"].fillna("").eq(top.get("target_label"))
+        & source["transaction_date"].fillna("").eq(top.get("transaction_date"))
+        & pd.to_numeric(source["amount"], errors="coerce").eq(
+            _as_float(top.get("amount"))
+        )
+    ]
 
     return AnomalyReview(
         company=COMPANY,
@@ -281,6 +298,14 @@ def analyze_dataframe(
             localOutlierFactor=_as_float(top.get("lof_score")),
             pcaReconstruction=_as_float(top.get("pca_score")),
         ),
+        evidence=EvidenceInfo(
+            matchingTransactions=len(matching),
+            topConsensusScores=[
+                _as_float(score)
+                for score in ranked["consensus_anomaly_score"].head(10)
+            ],
+            locationAvailable=False,
+        ),
         users=_company_users(alert),
         transactions=transactions,
     )
@@ -294,4 +319,3 @@ def get_default_review() -> AnomalyReview:
         file_name=DEFAULT_DATASET.name,
         mode="snapshot",
     )
-
