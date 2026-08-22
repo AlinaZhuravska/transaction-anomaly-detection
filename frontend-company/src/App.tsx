@@ -23,7 +23,7 @@ function StatusChip({ status }: { status: CompanyUser["status"] }) {
 }
 
 function Brand() {
-  return <span className="brand" aria-label="Your Bank"><span>Your</span> <strong>Bank</strong></span>;
+  return <span className="brand" aria-label="Pulse Bank"><span>Pulse</span> <strong>Bank</strong></span>;
 }
 
 function Header({ view, onNavigate, administrator }: { view: ViewId; onNavigate: (id: ViewId) => void; administrator: string }) {
@@ -226,14 +226,14 @@ function AnomalyScreen({ review }: { review: AnomalyReview }) {
       <section className="analytics-panel">
         <article className="analytics-card score-card">
           <div className="panel-heading"><div><h2>Model score comparison</h2><p>Higher values mean the transaction ranks as more unusual within {alert.population} records.</p></div><span className="mode-pill">Percentile 0–1</span></div>
-          <ScoreBar label="Isolation Forest · global outlier" value={scores.isolationForest} />
+          <ScoreBar label="Isolation Forest · global outlier" value={scores.isolationForest} coral />
           <ScoreBar label="LOF · local neighbourhood" value={scores.localOutlierFactor} coral />
           <ScoreBar label="PCA reconstruction · feature structure" value={scores.pcaReconstruction} />
           <div className="scale"><span>less unusual</span><span>more unusual</span></div>
         </article>
         <article className="analytics-card agreement-card">
           <div className="panel-heading"><div><h2>Model agreement</h2><p>Agreement counts detectors above the 0.90 review threshold.</p></div><span className="mode-pill">{alert.agreement} / 3 detectors</span></div>
-          <ul className="detector-list"><li><i />Isolation Forest <strong>{scores.isolationForest.toFixed(3)}</strong></li><li><i className="coral-dot" />LOF <strong className="coral-text">{scores.localOutlierFactor.toFixed(3)}</strong></li><li><i />PCA reconstruction <strong>{scores.pcaReconstruction.toFixed(3)}</strong></li></ul>
+          <ul className="detector-list"><li><i className="coral-dot" />Isolation Forest <strong className="coral-text">{scores.isolationForest.toFixed(3)}</strong></li><li><i className="coral-dot" />LOF <strong className="coral-text">{scores.localOutlierFactor.toFixed(3)}</strong></li><li><i />PCA reconstruction <strong>{scores.pcaReconstruction.toFixed(3)}</strong></li></ul>
           <div className="explanation"><strong>Why it was highlighted</strong><p>{alert.agreement} of 3 detectors rank this expense as highly unusual within {company.name}&apos;s 2025 Account3 history. The data contains {evidence.matchingTransactions} matching high-value charges on the same date. Review is required; the system does not determine fraud.</p></div>
         </article>
         <article className="analytics-card rank-card">
