@@ -1,4 +1,5 @@
-<main class="detail-shell">
+<main class="detail-shell" [attr.aria-busy]="loading() || decisionPending()">
+  @if (transaction(); as transaction) {
   <header class="detail-nav">
     <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
     <button class="report-button" type="button">
@@ -74,13 +75,19 @@
   <section class="confirmation" aria-labelledby="confirmation-title">
     <h2 id="confirmation-title">Was this you?</h2>
     <div class="confirmation-actions">
-      <button class="confirm" type="button" routerLink="/activity/confirmed" [queryParams]="{ transaction: transaction.id }"><span aria-hidden="true">✓</span>Yes, it was me</button>
-      <button class="deny" type="button" routerLink="/activity/unrecognized" [queryParams]="{ transaction: transaction.id }"><span aria-hidden="true">×</span>I don’t recognise this</button>
+      <button class="confirm" type="button" [disabled]="decisionPending()" (click)="submitDecision('recognized')"><span aria-hidden="true">✓</span>Yes, it was me</button>
+      <button class="deny" type="button" [disabled]="decisionPending()" (click)="submitDecision('unrecognized')"><span aria-hidden="true">×</span>I don’t recognise this</button>
     </div>
+    @if (error(); as message) { <p role="alert">{{ message }}</p> }
   </section>
 
   <footer class="detail-footer">
     <p><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Your feedback helps us protect your account.</p>
     <a href="#analysis">See detailed analysis <span aria-hidden="true">›</span></a>
   </footer>
+  } @else if (error(); as message) {
+    <section class="analysis" role="alert"><div class="analysis-heading"><h1>Transaction unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="analysis" aria-live="polite"><div class="analysis-heading"><h1>Loading transaction…</h1></div></section>
+  }
 </main>

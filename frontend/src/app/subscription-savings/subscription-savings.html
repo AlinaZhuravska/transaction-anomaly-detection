@@ -1,91 +1,106 @@
-<main class="savings-shell">
+<main class="savings-shell" [attr.aria-busy]="loading()">
   <header class="topbar">
     <a routerLink="/subscriptions" class="back-link"><span aria-hidden="true">‹</span> Back to subscriptions</a>
     <span class="private-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Private recommendation</span>
   </header>
 
+  @if (summary(); as summary) {
+  @if (subscription(); as subscription) {
+  @if (recommendation(); as recommendation) {
+  @if (recommendedOption(); as recommended) {
+
   <section class="hero" aria-labelledby="savings-title">
     <div class="hero-copy">
       <p class="eyebrow"><span aria-hidden="true">✦</span> Personalized saving plan</p>
-      <h1 id="savings-title">Save CHF 9.90<br />as soon as next month.</h1>
-      <p>Your recurring Spotify payment increased from CHF 7.90 to CHF 9.90. Here are your options based on that transaction history.</p>
+      <h1 id="savings-title">Save {{ formatMoney(recommended.monthlySaving) }}<br />as soon as next month.</h1>
+      <p>{{ recommendation.reason }} Here are your options based on that transaction history.</p>
     </div>
-    <div class="saving-badge" aria-label="Potential yearly saving CHF 118.80">
+    <div class="saving-badge" [attr.aria-label]="'Potential yearly saving ' + formatMoney(recommended.yearlySaving)">
       <span class="spark" aria-hidden="true">✦</span>
       <small>Potential yearly saving</small>
-      <strong>CHF 118<span>.80</span></strong>
+      <strong>{{ formatMoney(recommended.yearlySaving) }}</strong>
       <p>No bank fees or penalties</p>
     </div>
   </section>
 
   <section class="reason-card" aria-labelledby="reason-title">
     <div class="reason-heading">
-      <div><p class="eyebrow">Why this recommendation?</p><h2 id="reason-title">Your transaction history shows a 25% subscription price increase.</h2></div>
-      <span class="confidence">86% match</span>
+      <div><p class="eyebrow">Why this recommendation?</p><h2 id="reason-title">{{ recommendation.reason }}</h2></div>
+      <span class="confidence">{{ recommendation.confidencePercentage }}% match</span>
     </div>
     <div class="reason-grid">
-      <article><span class="reason-icon violet" aria-hidden="true">◷</span><div><small>Previous charge</small><strong>CHF 7.90</strong><p>Detected in last month’s payment</p></div></article>
-      <article><span class="reason-icon blue" aria-hidden="true">▥</span><div><small>Payments made</small><strong>12 months</strong><p>CHF 96.80 paid so far</p></div></article>
-      <article><span class="reason-icon yellow" aria-hidden="true">↗</span><div><small>Price change</small><strong>+25%</strong><p>Now CHF 9.90 per month</p></div></article>
+      @for (evidence of recommendation.evidence; track evidence.label) {
+      <article><span class="reason-icon" [class.violet]="$index === 0" [class.blue]="$index === 1" [class.yellow]="$index > 1" aria-hidden="true">{{ $index === 0 ? '◷' : $index === 1 ? '▥' : '↗' }}</span><div><small>{{ evidence.label }}</small><strong>{{ evidence.value }}</strong><p>{{ evidence.detail }}</p></div></article>
+      }
     </div>
   </section>
 
   <section class="plan-section" aria-labelledby="plan-title">
-    <div class="section-heading"><div><p class="eyebrow">Choose what works for you</p><h2 id="plan-title">Your saving options</h2></div><p>You remain in control. Nothing changes until you confirm with Spotify.</p></div>
+    <div class="section-heading"><div><p class="eyebrow">Choose what works for you</p><h2 id="plan-title">Your saving options</h2></div><p>You remain in control. Nothing changes until you confirm with the merchant.</p></div>
     <div class="option-grid">
-      @for (option of options; track option.id) {
-        <button class="option-card" type="button" [class.selected]="selectedOptionId() === option.id" [attr.aria-pressed]="selectedOptionId() === option.id" (click)="selectOption(option.id)">
+      @for (option of options(); track option.type) {
+        <button class="option-card" type="button" [class.selected]="selectedOptionId() === option.type" [attr.aria-pressed]="selectedOptionId() === option.type" (click)="selectOption(option.type)">
           <span class="radio" aria-hidden="true"><i></i></span>
-          <span class="option-copy"><strong>{{ option.label }}</strong><small>{{ option.description }}</small></span>
-          <span class="option-saving"><small>Save monthly</small><strong>{{ option.monthlySaving }}</strong></span>
-          @if (option.id === 'cancel') { <span class="recommended">Recommended</span> }
+          <span class="option-copy"><strong>{{ option.label }}</strong><small>{{ optionDescription(option) }}</small></span>
+          <span class="option-saving"><small>Save monthly</small><strong>{{ formatMoney(option.monthlySaving) }}</strong></span>
+          @if (option.type === recommended.type) { <span class="recommended">Recommended</span> }
         </button>
       }
     </div>
   </section>
 
+  @if (selectedOption(); as selectedOption) {
   <section class="action-plan" aria-labelledby="action-title">
     <div class="action-copy">
       <p class="eyebrow">Your selected plan</p>
-      <h2 id="action-title">{{ selectedOption().label }}</h2>
-      @switch (selectedOption().id) {
-        @case ('cancel') { <p>Cancel before 19 September to avoid the next CHF 9.90 payment. Your Spotify access continues until the end of the current billing period.</p> }
-        @case ('pause') { <p>Pause billing for three months and keep your playlists and account preferences. Availability depends on your Spotify plan.</p> }
+      <h2 id="action-title">{{ selectedOption.label }}</h2>
+      @switch (selectedOption.type) {
+        @case ('cancel') { <p>Cancel before {{ cancellationDate(subscription) }} to avoid the next {{ formatMoney(subscription.currentAmount) }} recurring payment.</p> }
+        @case ('pause') { <p>Pause billing temporarily if {{ subscription.merchantName }} offers that option.</p> }
         @case ('keep') { <p>Keep your current plan unchanged. We’ll continue watching for future price changes and recurring payments.</p> }
       }
       <div class="steps" aria-label="Recommended steps">
-        <article><span>1</span><div><strong>Open your Spotify account</strong><small>Use Spotify’s official subscription settings.</small></div></article>
-        <article><span>2</span><div><strong>Review your current plan</strong><small>Check the renewal date and available choices.</small></div></article>
-        <article><span>3</span><div><strong>Confirm your choice with Spotify</strong><small>Pulse Bank will never make this change for you.</small></div></article>
+        <article><span>1</span><div><strong>Review the recurring payment</strong><small>Check the transaction history and renewal date.</small></div></article>
+        <article><span>2</span><div><strong>Contact {{ subscription.merchantName }}</strong><small>Ask which billing choices are available.</small></div></article>
+        <article><span>3</span><div><strong>Confirm your choice with the merchant</strong><small>Pulse Bank will never make this change for you.</small></div></article>
       </div>
     </div>
     <aside class="impact-card" aria-label="Selected plan impact">
       <p>After this change</p>
-      <div><small>Monthly subscriptions</small><strong>{{ selectedOption().id === 'cancel' ? 'CHF 41.80' : selectedOption().id === 'pause' ? 'CHF 41.80' : 'CHF 51.70' }}</strong></div>
+      <div><small>Monthly subscriptions</small><strong>{{ formatMoney(selectedOption.projectedMonthlySubscriptionTotal) }}</strong></div>
       <span class="divider"></span>
-      <div><small>Your yearly saving</small><strong class="violet-text">{{ selectedOption().yearlySaving }}</strong></div>
+      <div><small>Your yearly saving</small><strong class="violet-text">{{ formatMoney(selectedOption.yearlySaving) }}</strong></div>
       <button type="button">
-        @switch (selectedOption().id) {
-          @case ('cancel') { Continue to Spotify }
-          @case ('pause') { Check pause options }
+        @switch (selectedOption.type) {
+          @case ('cancel') { Review cancellation steps }
+          @case ('pause') { Review pause options }
           @case ('keep') { Keep my current plan }
         }
         <span aria-hidden="true">→</span>
       </button>
-      <small class="external-note">You’ll finish this securely on Spotify.</small>
+      <small class="external-note">Any subscription change must be completed with the merchant.</small>
     </aside>
   </section>
 
   <section class="before-after" aria-labelledby="comparison-title">
-    <div><p class="eyebrow">The difference</p><h2 id="comparison-title">A small change that adds up.</h2><p>Your monthly subscription spending could fall by 19%, leaving more room for your other goals.</p></div>
+    <div><p class="eyebrow">The difference</p><h2 id="comparison-title">A small change that adds up.</h2><p>Your monthly subscription spending could fall by {{ savingPercentage(selectedOption, summary) }}%, leaving more room for your other goals.</p></div>
     <div class="bars" aria-label="Subscription spending before and after">
-      <div><span>Now</span><i class="bar current"></i><strong>CHF 51.70</strong></div>
-      <div><span>After</span><i class="bar after" [class.no-change]="selectedOption().id === 'keep'"></i><strong>{{ selectedOption().id === 'keep' ? 'CHF 51.70' : 'CHF 41.80' }}</strong></div>
+      <div><span>Now</span><i class="bar current"></i><strong>{{ formatMoney(summary.monthlyTotal) }}</strong></div>
+      <div><span>After</span><i class="bar after" [class.no-change]="selectedOption.type === 'keep'"></i><strong>{{ formatMoney(selectedOption.projectedMonthlySubscriptionTotal) }}</strong></div>
     </div>
   </section>
+  }
 
   <footer>
     <p>Recommendations are informational and based on transaction activity. Pulse Bank cannot change third-party subscriptions.</p>
     <a routerLink="/subscriptions">Not now, return to subscriptions</a>
   </footer>
+  }
+  }
+  }
+  } @else if (error(); as message) {
+    <section class="hero" role="alert"><div class="hero-copy"><h1>Recommendation unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="hero" aria-live="polite"><div class="hero-copy"><h1>Preparing your recommendation…</h1></div></section>
+  }
 </main>

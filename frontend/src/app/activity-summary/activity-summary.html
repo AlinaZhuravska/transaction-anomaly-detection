@@ -1,18 +1,20 @@
-<main class="summary-shell">
+<main class="summary-shell" [attr.aria-busy]="loading()">
+  @if (summary(); as summary) {
+  @if (dashboard(); as dashboard) {
   <header class="summary-nav">
     <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
-    <span class="date-pill">Today · 21 August</span>
+    <span class="date-pill">{{ formatLongDate(summary.date) }}</span>
   </header>
 
   <section class="intro" aria-labelledby="summary-title">
     <div>
       <p class="eyebrow"><span aria-hidden="true">✦</span> Your daily summary</p>
-      <h1 id="summary-title">Here’s how your financial day looks, Mira.</h1>
-      <p class="lead">Most of your activity followed your usual routine. Three transactions are worth a closer look.</p>
+      <h1 id="summary-title">Here’s how your financial day looks, {{ dashboard.user.firstName }}.</h1>
+      <p class="lead">Most of your activity followed your usual routine. {{ summary.highlightedTransactionIds.length }} transactions are worth a closer look.</p>
     </div>
-    <div class="pulse-score" aria-label="Financial pulse score 94 out of 100">
+    <div class="pulse-score" [attr.aria-label]="'Financial pulse score ' + summary.pulse.score + ' out of 100'">
       <span>Financial pulse</span>
-      <strong>94<small>/100</small></strong>
+      <strong>{{ summary.pulse.score }}<small>/100</small></strong>
       <p><i aria-hidden="true"></i> Looks healthy</p>
     </div>
   </section>
@@ -21,34 +23,34 @@
     <span class="summary-spark" aria-hidden="true">✦</span>
     <div>
       <p class="eyebrow">Personalized for you</p>
-      <h2 id="narrative-title">A mostly familiar day, with one larger purchase.</h2>
-      <p>Your Apple Store payment accounts for most of today’s spending. Your Uber ride began outside your usual area, while Spotify renewed at a slightly higher price. Everything else matches your normal pattern.</p>
+      <h2 id="narrative-title">{{ summary.headline }}</h2>
+      <p>{{ summary.narrative }}</p>
     </div>
   </section>
 
   <section class="stats" aria-label="Today’s activity at a glance">
     <article>
       <span class="stat-icon violet" aria-hidden="true">↗</span>
-      <div><small>Reviewed spending</small><strong>CHF 1,548.30</strong><p>Across 3 highlighted payments</p></div>
+      <div><small>Reviewed spending</small><strong>{{ formatMoney(summary.reviewedSpending) }}</strong><p>Across {{ summary.highlightedTransactionIds.length }} highlighted payments</p></div>
     </article>
     <article>
       <span class="stat-icon green" aria-hidden="true">✓</span>
-      <div><small>Normal activity</small><strong>94%</strong><p>Consistent with your routine</p></div>
+      <div><small>Normal activity</small><strong>{{ summary.pulse.distribution.normal }}%</strong><p>Consistent with your routine</p></div>
     </article>
     <article>
       <span class="stat-icon blue" aria-hidden="true">◎</span>
-      <div><small>Top category</small><strong>Electronics</strong><p>CHF 1,480.00 spent today</p></div>
+      <div><small>Top category</small><strong>{{ summary.topCategory.name }}</strong><p>{{ formatMoney(summary.topCategory.amount) }} spent today</p></div>
     </article>
   </section>
 
   <section class="attention-summary" aria-labelledby="attention-summary-title">
     <div class="section-heading">
       <div><p class="eyebrow">Needs your attention</p><h2 id="attention-summary-title">What stood out today</h2></div>
-      <span>{{ attentionTransactions.length }} transactions</span>
+      <span>{{ attentionTransactions().length }} transactions</span>
     </div>
 
     <div class="summary-list">
-      @for (transaction of attentionTransactions; track transaction.id) {
+      @for (transaction of attentionTransactions(); track transaction.id) {
         <a class="summary-item" [attr.data-level]="transaction.level" [routerLink]="['/activity', transaction.id]" [attr.aria-label]="'Review ' + transaction.merchant + ', ' + transaction.amount">
           <span class="merchant-icon" [attr.data-icon]="transaction.icon" aria-hidden="true">
             @switch (transaction.icon) {
@@ -69,12 +71,18 @@
     <span class="insight-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V20h8v-4.3A7 7 0 0 0 12 3Z" /><path d="M9 23h6M9 11l2 2 4-5" /></svg>
     </span>
-    <div><p class="eyebrow">One useful insight</p><h2 id="insight-title">Your recurring payments are changing.</h2><p>Spotify is the first subscription increase we’ve seen this month. Reviewing subscriptions now could help keep next month’s spending predictable.</p></div>
-    <button type="button" routerLink="/subscriptions">Review subscriptions <span aria-hidden="true">→</span></button>
+    <div><p class="eyebrow">One useful insight</p><h2 id="insight-title">{{ summary.insight.title }}</h2><p>{{ summary.insight.description }}</p></div>
+    <button type="button" routerLink="/subscriptions" [queryParams]="{ subscription: summary.insight.subscriptionId }">Review subscriptions <span aria-hidden="true">→</span></button>
   </section>
 
   <footer>
-    <p>This summary is based on activity available up to 14:32 today.</p>
+    <p>This summary was updated from your latest account activity.</p>
     <a routerLink="/">Return to overview</a>
   </footer>
+  }
+  } @else if (error(); as message) {
+    <section class="narrative-card" role="alert"><div><h1>Summary unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="narrative-card" aria-live="polite"><div><h1>Preparing your financial day…</h1></div></section>
+  }
 </main>

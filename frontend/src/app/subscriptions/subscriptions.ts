@@ -1,18 +1,12 @@
-import { Component, computed, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { MoneyDto, SubscriptionDto, SubscriptionSummaryDto } from '../core/api/banking-api.models';
+import { BankingApiService } from '../core/api/banking-api.service';
+import { formatDate, formatMoney } from '../transactions';
 
 type SubscriptionFilter = 'all' | 'changed' | 'upcoming';
-
-interface Subscription {
-  readonly id: string;
-  readonly name: string;
-  readonly plan: string;
-  readonly amount: string;
-  readonly renewal: string;
-  readonly icon: string;
-  readonly tone: 'violet' | 'blue' | 'rose' | 'neutral';
-  readonly status: 'changed' | 'upcoming' | 'active';
-}
 
 @Component({
   imports: [RouterLink],
@@ -21,22 +15,37 @@ interface Subscription {
   templateUrl: './subscriptions.html',
 })
 export class Subscriptions {
+  private readonly api = inject(BankingApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly summary = signal<SubscriptionSummaryDto | null>(null);
   protected readonly activeFilter = signal<SubscriptionFilter>('all');
-  protected readonly expandedSubscription = signal<string | null>('spotify');
-
-  private readonly subscriptions: readonly Subscription[] = [
-    { id: 'spotify', name: 'Spotify', plan: 'Individual plan', amount: 'CHF 9.90', renewal: 'Renews 20 Sep', icon: 'S', tone: 'violet', status: 'changed' },
-    { id: 'netflix', name: 'Netflix', plan: 'Standard plan', amount: 'CHF 18.90', renewal: 'Renews 28 Aug', icon: 'N', tone: 'rose', status: 'upcoming' },
-    { id: 'adobe', name: 'Adobe Creative Cloud', plan: 'Photography plan', amount: 'CHF 20.00', renewal: 'Renews 04 Sep', icon: 'A', tone: 'neutral', status: 'active' },
-    { id: 'icloud', name: 'iCloud+', plan: '200 GB storage', amount: 'CHF 2.90', renewal: 'Renews 12 Sep', icon: '☁', tone: 'blue', status: 'active' },
-  ];
-
+  protected readonly expandedSubscription = signal<string | null>(
+    this.route.snapshot.queryParamMap.get('subscription'),
+  );
+  protected readonly loading = signal(true);
+  protected readonly error = signal<string | null>(null);
   protected readonly visibleSubscriptions = computed(() => {
+    const subscriptions = this.summary()?.subscriptions ?? [];
     const filter = this.activeFilter();
     return filter === 'all'
-      ? this.subscriptions
-      : this.subscriptions.filter((subscription) => subscription.status === filter);
+      ? subscriptions
+      : subscriptions.filter((subscription) => subscription.status === filter);
   });
+  protected readonly changedSubscription = computed(() =>
+    this.summary()?.subscriptions.find(({ status }) => status === 'changed') ?? null,
+  );
+  protected readonly nextRenewal = computed(() => {
+    const summary = this.summary();
+    return summary?.subscriptions.find(({ id }) => id === summary.nextRenewalSubscriptionId) ?? null;
+  });
+  protected readonly formatMoney = formatMoney;
+  protected readonly formatDate = formatDate;
+
+  constructor() {
+    this.load();
+  }
 
   protected setFilter(filter: SubscriptionFilter): void {
     this.activeFilter.set(filter);
@@ -44,5 +53,52 @@ export class Subscriptions {
 
   protected toggleSubscription(id: string): void {
     this.expandedSubscription.update((current) => current === id ? null : id);
+  }
+
+  protected retry(): void {
+    this.load();
+  }
+
+  protected icon(subscription: SubscriptionDto): string {
+    return subscription.merchantName.charAt(0).toUpperCase();
+  }
+
+  protected tone(subscription: SubscriptionDto): 'violet' | 'blue' | 'rose' | 'neutral' {
+    const tones: readonly ('violet' | 'blue' | 'rose' | 'neutral')[] = [
+      'violet', 'rose', 'neutral', 'blue',
+    ];
+    const index = this.summary()?.subscriptions.findIndex(({ id }) => id === subscription.id) ?? 0;
+    return tones[Math.max(index, 0) % tones.length];
+  }
+
+  protected priceDifference(subscription: SubscriptionDto): MoneyDto {
+    return {
+      currency: subscription.currentAmount.currency,
+      valueMinor: subscription.currentAmount.valueMinor - (subscription.previousAmount?.valueMinor ?? 0),
+    };
+  }
+
+  protected yearlyDifference(subscription: SubscriptionDto): MoneyDto {
+    const difference = this.priceDifference(subscription);
+    return { ...difference, valueMinor: difference.valueMinor * 12 };
+  }
+
+  private load(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.getSubscriptions()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: (summary) => {
+          this.summary.set(summary);
+          if (!this.expandedSubscription()) {
+            this.expandedSubscription.set(this.changedSubscription()?.id ?? null);
+          }
+        },
+        error: () => this.error.set('We could not load your recurring payments.'),
+      });
   }
 }

@@ -1,26 +1,21 @@
-import { Component, computed, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-
-interface AccountTransaction {
-  readonly merchant: string;
-  readonly category: string;
-  readonly date: string;
-  readonly amount: string;
-  readonly incoming?: boolean;
-  readonly icon: string;
-}
-
-interface BankAccount {
-  readonly id: 'everyday' | 'savings' | 'travel';
-  readonly name: string;
-  readonly type: string;
-  readonly number: string;
-  readonly balance: string;
-  readonly available: string;
-  readonly detail: string;
-  readonly tone: 'violet' | 'blue' | 'green';
-  readonly transactions: readonly AccountTransaction[];
-}
+import { finalize, forkJoin } from 'rxjs';
+import {
+  AccountDto,
+  CashFlowDto,
+  MoneyDto,
+  TransactionListItemDto,
+} from '../core/api/banking-api.models';
+import { BankingApiService } from '../core/api/banking-api.service';
+import {
+  formatDay,
+  formatMoney,
+  formatSignedMoney,
+  formatTime,
+} from '../transactions';
 
 @Component({
   imports: [RouterLink],
@@ -29,41 +24,118 @@ interface BankAccount {
   templateUrl: './accounts.html',
 })
 export class Accounts {
-  protected readonly selectedAccountId = signal<BankAccount['id']>('everyday');
+  private readonly api = inject(BankingApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly cashFlowPeriod = new Date().toISOString().slice(0, 7);
 
-  protected readonly accounts: readonly BankAccount[] = [
-    {
-      id: 'everyday', name: 'Everyday account', type: 'Personal account', number: 'CH93 ···· 4821', balance: 'CHF 5,920.50', available: 'CHF 5,920.50', detail: 'Main spending account', tone: 'violet',
-      transactions: [
-        { merchant: 'Apple Store', category: 'Electronics', date: 'Today, 14:32', amount: '− CHF 1,480.00', icon: 'A' },
-        { merchant: 'Uber', category: 'Transport', date: 'Today, 11:05', amount: '− CHF 58.40', icon: 'U' },
-        { merchant: 'Salary', category: 'Income', date: 'Today, 08:00', amount: '+ CHF 6,850.00', incoming: true, icon: '↓' },
-        { merchant: 'Spotify', category: 'Subscriptions', date: 'Yesterday, 08:15', amount: '− CHF 9.90', icon: 'S' },
-      ],
-    },
-    {
-      id: 'savings', name: 'Savings goal', type: 'Savings account', number: 'CH62 ···· 1904', balance: 'CHF 2,150.00', available: 'CHF 2,150.00', detail: '1.25% interest per year', tone: 'green',
-      transactions: [
-        { merchant: 'Monthly transfer', category: 'From Everyday account', date: '18 Aug, 09:00', amount: '+ CHF 350.00', incoming: true, icon: '↓' },
-        { merchant: 'Interest payment', category: 'Account interest', date: '31 Jul, 23:59', amount: '+ CHF 2.18', incoming: true, icon: '%' },
-        { merchant: 'Monthly transfer', category: 'From Everyday account', date: '18 Jul, 09:00', amount: '+ CHF 350.00', incoming: true, icon: '↓' },
-      ],
-    },
-    {
-      id: 'travel', name: 'Travel wallet', type: 'Multi-currency account', number: 'CH28 ···· 7740', balance: 'CHF 350.00', available: 'CHF 350.00', detail: 'CHF and EUR enabled', tone: 'blue',
-      transactions: [
-        { merchant: 'SBB Mobile', category: 'Transport', date: '19 Aug, 17:24', amount: '− CHF 42.00', icon: 'T' },
-        { merchant: 'Account top up', category: 'From Everyday account', date: '15 Aug, 10:12', amount: '+ CHF 250.00', incoming: true, icon: '↓' },
-        { merchant: 'Hotel Alpenblick', category: 'Travel', date: '12 Aug, 19:41', amount: '− CHF 184.00', icon: 'H' },
-      ],
-    },
-  ];
-
+  protected readonly accounts = signal<readonly AccountDto[]>([]);
+  protected readonly selectedAccountId = signal<string | null>(null);
+  protected readonly transactions = signal<readonly TransactionListItemDto[]>([]);
+  protected readonly cashFlow = signal<CashFlowDto | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly accountLoading = signal(false);
+  protected readonly error = signal<string | null>(null);
   protected readonly selectedAccount = computed(() =>
-    this.accounts.find((account) => account.id === this.selectedAccountId()) ?? this.accounts[0],
+    this.accounts().find((account) => account.id === this.selectedAccountId()) ?? null,
   );
+  protected readonly totalBalance = computed<MoneyDto | null>(() => {
+    const accounts = this.accounts();
+    if (accounts.length === 0) return null;
+    return {
+      currency: accounts[0].primaryCurrency,
+      valueMinor: accounts.reduce((total, account) => total + account.currentBalance.valueMinor, 0),
+    };
+  });
+  protected readonly formatMoney = formatMoney;
+  protected readonly formatSignedMoney = formatSignedMoney;
 
-  protected selectAccount(id: BankAccount['id']): void {
+  constructor() {
+    this.loadAccounts();
+  }
+
+  protected selectAccount(id: string): void {
+    if (id === this.selectedAccountId()) return;
     this.selectedAccountId.set(id);
+    this.loadAccountData(id);
+  }
+
+  protected retry(): void {
+    this.loadAccounts();
+  }
+
+  protected accountTone(account: AccountDto): 'violet' | 'blue' | 'green' {
+    if (account.type === 'savings') return 'green';
+    if (account.type === 'multi_currency') return 'blue';
+    return 'violet';
+  }
+
+  protected accountType(account: AccountDto): string {
+    if (account.type === 'savings') return 'Savings account';
+    if (account.type === 'multi_currency') return 'Multi-currency account';
+    return 'Personal account';
+  }
+
+  protected transactionDate(transaction: TransactionListItemDto): string {
+    return `${formatDay(transaction.bookedAt)}, ${formatTime(transaction.bookedAt)}`;
+  }
+
+  protected transactionIcon(transaction: TransactionListItemDto): string {
+    if (transaction.direction === 'credit') return '↓';
+    if (transaction.iconKey === 'travel') return 'T';
+    return transaction.merchantName.charAt(0).toUpperCase();
+  }
+
+  protected monthLabel(period: string): string {
+    return new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+      .format(new Date(`${period}-01T00:00:00`));
+  }
+
+  protected downloadStatement(): void {
+    const account = this.selectedAccount();
+    if (!account) return;
+    this.document.location.href = this.api.getStatementDownloadUrl(account.id, this.cashFlowPeriod);
+  }
+
+  private loadAccounts(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.getAccounts()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: (accounts) => {
+          this.accounts.set(accounts);
+          const selectedId = accounts.some(({ id }) => id === this.selectedAccountId())
+            ? this.selectedAccountId()
+            : accounts[0]?.id ?? null;
+          this.selectedAccountId.set(selectedId);
+          if (selectedId) this.loadAccountData(selectedId);
+        },
+        error: () => this.error.set('We could not load your accounts.'),
+      });
+  }
+
+  private loadAccountData(accountId: string): void {
+    this.accountLoading.set(true);
+    this.error.set(null);
+    forkJoin({
+      transactions: this.api.getAccountTransactions(accountId),
+      cashFlow: this.api.getAccountCashFlow(accountId, this.cashFlowPeriod),
+    })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.accountLoading.set(false)),
+      )
+      .subscribe({
+        next: ({ transactions, cashFlow }) => {
+          if (this.selectedAccountId() !== accountId) return;
+          this.transactions.set(transactions);
+          this.cashFlow.set(cashFlow);
+        },
+        error: () => this.error.set('We could not load this account’s recent activity.'),
+      });
   }
 }

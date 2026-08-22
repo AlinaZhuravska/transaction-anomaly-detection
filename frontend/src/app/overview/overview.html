@@ -46,16 +46,17 @@
     </button>
   </aside>
 
-  <main id="overview">
+  <main id="overview" [attr.aria-busy]="loading()">
+    @if (dashboard(); as dashboard) {
     <header class="page-header">
-      <div><h1>Good morning, Mira <span aria-hidden="true">👋</span></h1><p>Here’s your financial overview for today.</p></div>
+      <div><h1>Good morning, {{ dashboard.user.firstName }} <span aria-hidden="true">👋</span></h1><p>Here’s your financial overview for today.</p></div>
       <button class="notification" type="button" aria-label="Notifications">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" /></svg><span></span>
       </button>
     </header>
 
     <section class="balance-row" aria-label="Account balance">
-      <div><p>Current balance</p><strong>CHF 8,420<span>.50</span></strong><small>Available funds</small></div>
+      <div><p>Current balance</p><strong>{{ formatMoney(dashboard.totalBalance) }}</strong><small>Available funds</small></div>
       <a routerLink="/accounts">View accounts <span aria-hidden="true">›</span></a>
     </section>
 
@@ -64,17 +65,17 @@
         <h2 id="pulse-title">Financial pulse <span class="info" aria-label="About financial pulse">i</span></h2>
         <label class="period-select">
           <span class="visually-hidden">Financial pulse period</span>
-          <select aria-label="Financial pulse period">
-            <option>This month</option>
-            <option>30 days</option>
-            <option>90 days</option>
+          <select #periodSelect aria-label="Financial pulse period" [value]="period()" (change)="selectPeriod(periodSelect.value)">
+            <option value="month">This month</option>
+            <option value="30d">30 days</option>
+            <option value="90d">90 days</option>
           </select>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
         </label>
       </div>
 
       <div class="pulse-visual">
-        <svg class="orbit" viewBox="0 0 720 380" role="img" aria-label="Financial activity pulse showing 94 percent normal activity">
+        <svg class="orbit" viewBox="0 0 720 380" role="img" [attr.aria-label]="'Financial activity pulse showing ' + dashboard.pulse.score + ' percent normal activity'">
           <defs>
             <linearGradient id="pulse-gradient" x1="80" y1="280" x2="640" y2="120" gradientUnits="userSpaceOnUse">
               <stop stop-color="#00d8ff" /><stop offset=".43" stop-color="#536cff" /><stop offset=".7" stop-color="#be2dff" /><stop offset="1" stop-color="#ff244f" />
@@ -108,7 +109,7 @@
             <circle r="50" /><circle r="38" /><circle r="27" /><circle r="17" /><circle class="target-glow" r="14" /><circle class="target-core" r="5" />
           </g>
         </svg>
-        <div class="score"><strong>{{ pulseScore() }}%</strong><span>Looks normal</span></div>
+        <div class="score"><strong>{{ dashboard.pulse.score }}%</strong><span>Looks {{ dashboard.pulse.status }}</span></div>
       </div>
 
       <div class="legend" aria-label="Pulse risk legend"><span><i class="normal"></i>Normal</span><span><i class="unusual"></i>Unusual</span><span><i class="risk"></i>High risk</span></div>
@@ -120,9 +121,9 @@
     </section>
 
     <section class="attention" id="attention" aria-labelledby="attention-title">
-      <div class="attention-heading"><h2 id="attention-title">Needs your attention <span>{{ attentionItems.length }}</span></h2></div>
+      <div class="attention-heading"><h2 id="attention-title">Needs your attention <span>{{ attentionItems().length }}</span></h2></div>
       <div class="attention-list">
-        @for (item of attentionItems; track item.id) {
+        @for (item of attentionItems(); track item.id) {
           <a class="attention-item" [attr.data-level]="item.level" [routerLink]="['/activity', item.id]" [attr.aria-label]="'View details for ' + item.merchant + ', ' + item.amount">
             <span class="transaction-icon" [attr.data-icon]="item.icon" aria-hidden="true">
               @switch (item.icon) {
@@ -145,5 +146,13 @@
       <div><h2 id="explain-title">Explain my activity</h2><p>Get a personalized summary<br />of your financial day.</p></div>
       <button type="button" routerLink="/activity" aria-label="Explain my activity"><span aria-hidden="true">→</span></button>
     </section>
+    } @else if (error(); as message) {
+      <section class="explain-card" role="alert">
+        <div><h1>Overview unavailable</h1><p>{{ message }}</p></div>
+        <button type="button" (click)="retry()" aria-label="Retry loading overview"><span aria-hidden="true">↻</span></button>
+      </section>
+    } @else {
+      <section class="explain-card" aria-live="polite"><div><h1>Loading your overview…</h1></div></section>
+    }
   </main>
 </div>

@@ -1,4 +1,4 @@
-<main class="explainer-shell">
+<main class="explainer-shell" [attr.aria-busy]="loading()">
   <header class="topbar">
     <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
     <span class="privacy-pill">
@@ -7,30 +7,32 @@
     </span>
   </header>
 
+  @if (dashboard(); as dashboard) {
+
   <section class="hero" aria-labelledby="explainer-title">
     <div class="hero-copy">
       <p class="eyebrow"><span aria-hidden="true">✦</span> Financial Pulse</p>
       <h1 id="explainer-title">Your spending patterns,<br />made easier to understand.</h1>
       <p>Financial Pulse compares new transactions with your normal account activity and highlights meaningful differences—so you can focus on what matters.</p>
     </div>
-    <div class="score-card" aria-label="Your current Financial Pulse is 94 percent normal">
-      <div class="score-ring"><span><strong>94%</strong><small>Normal</small></span></div>
-      <div><small>Your current pulse</small><strong>Looks healthy</strong><p><i aria-hidden="true"></i> Updated today at 14:32</p></div>
+    <div class="score-card" [attr.aria-label]="'Your current Financial Pulse is ' + dashboard.pulse.score + ' percent normal'">
+      <div class="score-ring"><span><strong>{{ dashboard.pulse.score }}%</strong><small>{{ dashboard.pulse.status }}</small></span></div>
+      <div><small>Your current pulse</small><strong>Looks healthy</strong><p><i aria-hidden="true"></i> Updated at {{ formatTime(dashboard.pulse.updatedAt) }}</p></div>
     </div>
   </section>
 
   <section class="score-explanation" aria-labelledby="score-title">
     <div>
-      <p class="eyebrow">What 94% means</p>
+      <p class="eyebrow">What {{ dashboard.pulse.score }}% means</p>
       <h2 id="score-title">Most activity matches your routine.</h2>
-      <p>94% of your recent transaction signals look similar to patterns we’ve already seen. The remaining signals are not automatically fraudulent—they are simply worth reviewing.</p>
+      <p>{{ dashboard.pulse.distribution.normal }}% of your recent transaction signals look similar to patterns we’ve already seen. The remaining signals are not automatically fraudulent—they are simply worth reviewing.</p>
     </div>
-    <div class="distribution" aria-label="Activity distribution: 94 percent normal, 4 percent unusual, 2 percent high attention">
+    <div class="distribution" [attr.aria-label]="'Activity distribution: ' + dashboard.pulse.distribution.normal + ' percent normal, ' + dashboard.pulse.distribution.unusual + ' percent unusual, ' + dashboard.pulse.distribution.high + ' percent high attention'">
       <div class="bar"><i class="normal"></i><i class="unusual"></i><i class="high"></i></div>
       <div class="legend">
-        <span><i class="normal-dot"></i><strong>94%</strong><small>Normal</small></span>
-        <span><i class="unusual-dot"></i><strong>4%</strong><small>Unusual</small></span>
-        <span><i class="high-dot"></i><strong>2%</strong><small>High attention</small></span>
+        <span><i class="normal-dot"></i><strong>{{ dashboard.pulse.distribution.normal }}%</strong><small>Normal</small></span>
+        <span><i class="unusual-dot"></i><strong>{{ dashboard.pulse.distribution.unusual }}%</strong><small>Unusual</small></span>
+        <span><i class="high-dot"></i><strong>{{ dashboard.pulse.distribution.high }}%</strong><small>High attention</small></span>
       </div>
     </div>
   </section>
@@ -100,4 +102,9 @@
   </section>
 
   <footer><p>Your pulse is an informational account-safety signal, not financial advice.</p><a routerLink="/">Back to overview</a></footer>
+  } @else if (error(); as message) {
+    <section class="feedback-card" role="alert"><div><h1>Financial Pulse unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="feedback-card" aria-live="polite"><div><h1>Loading your Financial Pulse…</h1></div></section>
+  }
 </main>
