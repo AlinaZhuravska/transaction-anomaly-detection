@@ -91,9 +91,9 @@ def test_prepare_features_returns_expected_shape():
 
     assert X.shape[0] == len(df)
 
-    assert X.shape[1] == 12
+    assert X.shape[1] == 13
 
-    assert len(feature_names) == 12
+    assert len(feature_names) == 13
 
     assert len(model_df) == len(df)
 

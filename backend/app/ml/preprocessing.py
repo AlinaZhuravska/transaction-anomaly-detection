@@ -34,6 +34,7 @@ MODEL_FEATURES = [
     "counterparty_frequency_log",
     "transactions_same_day",
     "same_counterparty_same_day",
+    "counterparty_interval_regularity",
     "month_sin",
     "month_cos",
     "day_of_week_sin",
@@ -217,6 +218,7 @@ def _add_behavior_features(
     """
 
     result = df.copy()
+    epsilon = 1e-6
 
     # Convert amount to numeric form.
     #
@@ -267,7 +269,7 @@ def _add_behavior_features(
         .transform("median")
     )
 
-    epsilon = 1e-6
+
 
     # Relative amount compared with this counterparty's
     # typical transaction magnitude.
@@ -321,7 +323,7 @@ def _add_behavior_features(
         .astype(float)
     )
 
-    # Number of transactions with the same counterparty
+        # Number of transactions with the same counterparty
     # on the same day.
     result[
         "same_counterparty_same_day"
@@ -337,6 +339,92 @@ def _add_behavior_features(
         .transform("size")
         .astype(float)
     )
+
+    # ---------------------------------------------------------
+    # Counterparty recurrence regularity
+    # ---------------------------------------------------------
+
+    chronological = result.sort_values(
+        by=[
+            "counterparty",
+            "_transaction_day",
+        ],
+        kind="stable",
+    ).copy()
+
+    # Time between consecutive transactions
+    # with the same counterparty.
+    chronological["_interval_days"] = (
+        chronological
+        .groupby(
+            "counterparty"
+        )["_transaction_day"]
+        .diff()
+        .dt.days
+        .astype(float)
+    )
+
+    # Typical interval for this counterparty.
+    typical_interval = (
+        chronological
+        .groupby(
+            "counterparty"
+        )["_interval_days"]
+        .transform("median")
+    )
+
+    # Difference between each interval
+    # and the typical interval.
+    interval_deviation = (
+        chronological["_interval_days"]
+        - typical_interval
+    ).abs()
+
+    # Typical variation of intervals.
+    interval_variation = (
+        interval_deviation
+        .groupby(
+            chronological["counterparty"]
+        )
+        .transform("median")
+    )
+
+    # Number of transactions with this counterparty.
+    counterparty_occurrences = (
+        chronological
+        .groupby(
+            "counterparty"
+        )["counterparty"]
+        .transform("size")
+    )
+
+    # Small value = regular recurrence.
+    # Larger value = irregular recurrence.
+    chronological[
+        "counterparty_interval_regularity"
+    ] = np.log1p(
+        interval_variation
+        / (
+            typical_interval.abs()
+            + 1.0
+        )
+    )
+
+    # At least 3 transactions are required
+    # to calculate meaningful recurrence.
+    chronological.loc[
+        counterparty_occurrences < 3,
+        "counterparty_interval_regularity",
+    ] = np.nan
+
+    # Put the feature back into original row order.
+    result.loc[
+        chronological.index,
+        "counterparty_interval_regularity",
+    ] = chronological[
+        "counterparty_interval_regularity"
+    ]
+
 
     return result
 
@@ -443,7 +531,7 @@ def prepare_features(
         Fitted sklearn preprocessing pipeline.
 
     feature_names:
-        Names of the 12 behavioural features.
+        Names of the 13 behavioural features.
 
     model_df:
         Human-readable dataframe before scaling.
