@@ -427,7 +427,32 @@ def build_dashboard(
                 f"{shortfall_date:%d.%m.%Y} unterschritten."
             )
 
-            liquidity_cause = cause
+            driver_events = [
+                event
+                for event in forecast.events
+                if event.date <= shortfall_date
+                and event.amount < 0
+            ]
+
+            driver_events = sorted(
+                driver_events,
+                key=lambda event: event.amount,
+            )[:3]
+
+            liquidity_cause = ", ".join(
+                (
+                    f"{event.counterparty}: "
+                    f"{format_chf(abs(event.amount))}"
+                )
+                for event in driver_events
+            )
+
+            if not liquidity_cause:
+                liquidity_cause = (
+                    "Mehrere erwartete Auszahlungen "
+                    "treiben den prognostizierten Rückgang."
+                )
+
             liquidity_confidence = 89
 
             liquidity_confidence_reason = (
