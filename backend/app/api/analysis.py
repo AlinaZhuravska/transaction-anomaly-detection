@@ -53,8 +53,8 @@ def get_dashboard() -> DashboardResponse:
             settings=settings,
             as_of_date=None,
             horizon_days=settings.default_horizon_days,
-            current_balance=settings.default_balance,
-            liquidity_buffer=settings.default_liquidity_buffer,
+            current_balance=None,
+            liquidity_buffer=None,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

@@ -1,9 +1,8 @@
 """Diese Datei beschreibt die Daten für Anfragen und Antworten. 
 So erhalten Frontend und Backend immer eine klare und gleiche Struktur."""
-from datetime import date
-from typing import Literal
-
 from pydantic import BaseModel, Field
+from typing import Literal
+from datetime import date
 
 
 class EvidenceTransaction(BaseModel):
@@ -62,21 +61,43 @@ class DataSourceInfo(BaseModel):
 class AnalysisRequest(BaseModel):
     as_of_date: date | None = None
     horizon_days: Literal[30, 60, 90] = 90
-    current_balance: float = 46_800.0
-    liquidity_buffer: float = Field(default=15_000.0, ge=0)
+    current_balance: float | None = None
+    liquidity_buffer: float | None = Field(default=None, ge=0)
 
 
 class DashboardResponse(BaseModel):
+
     company: str
+
     as_of_date: date
+
+    # Рассчитывается из CSV: доходы минус расходы.
+    net_cashflow: float
+
+    # Вводится пользователем. Если не введено — 0.
     available_balance: float
+
+    # Показывает, откуда получен баланс.
+    balance_source: Literal["default_zero", "user_input"]
+
     liquidity_buffer: float
+
     earliest_shortfall: date | None
+
     minimum_p10_balance: float
+
+    net_cashflow_method: str
+
+    buffer_method: str
+
     horizon_days: int
+
     source: DataSourceInfo
+
     forecast: list[ForecastPoint]
+
     forecast_events: list[ForecastEvent]
+
     decisions: list[DecisionCard]
 
 
@@ -88,8 +109,8 @@ class ImportResponse(BaseModel):
 class ScenarioRequest(BaseModel):
     as_of_date: date | None = None
     horizon_days: Literal[30, 60, 90] = 90
-    current_balance: float = 46_800.0
-    liquidity_buffer: float = Field(default=15_000.0, ge=0)
+    current_balance: float | None = None
+    liquidity_buffer: float | None = Field(default=None, ge=0)
     income_counterparty: str = "Bergmann AG"
     payment_delay_days: int = Field(default=7, ge=0, le=60)
     payment_amount: float = Field(default=28_400.0, gt=0)

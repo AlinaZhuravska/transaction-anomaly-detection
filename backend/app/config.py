@@ -1,5 +1,3 @@
-"""Diese Datei enthält die wichtigsten Einstellungen des MVP, 
-zum Beispiel Firma, Kontostand, Liquiditätspuffer und Datenpfade."""
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,9 +17,10 @@ class Settings(BaseSettings):
     app_name: str = "Financial Decision Radar API"
     app_version: str = "0.1.0"
     api_prefix: str = "/api/v1"
-    company_name: str = "Alpenblick Design GmbH"
-    default_balance: float = 46_800.0
-    default_liquidity_buffer: float = 15_000.0
+    company_name: str = "Jeanine"
+    opening_balance: float = 0.0
+    buffer_history_months: int = 6
+    buffer_coverage_months: float = 1.0
     default_horizon_days: int = 90
     data_dir: Path = BACKEND_DIR / "data"
     default_csv_files: tuple[str, ...] = (
