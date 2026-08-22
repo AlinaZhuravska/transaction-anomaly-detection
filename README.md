@@ -139,7 +139,7 @@ Optionen     → Was kann der Benutzer noch tun?
 | Data/ML | Python, pandas oder Polars, scikit-learn | Datenverarbeitung, Mustererkennung und Prognose |
 | Backend | FastAPI | Versionierte Analyse- und Szenario-API |
 | Datenbank | SQLite → PostgreSQL | MVP-Speicherung und späterer Pilotbetrieb |
-| Frontend | Streamlit | Schnelle interaktive Hackathon-Demo |
+| Frontend | React | Schnelle interaktive Hackathon-Demo |
 | Textgenerierung | Regelbasierte Templates | Nachvollziehbare und kontrollierte Decision Cards |
 
 > [!CAUTION]
