@@ -1,0 +1,149 @@
+<div class="bank-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="#" aria-label="Pulse Bank home">
+      <span class="pulse-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span><strong>Pulse</strong><small>Bank</small></span>
+    </a>
+
+    <nav aria-label="Banking sections">
+      <a class="nav-link active" href="#overview" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9.5V21h14V9.5M9 21v-7h6v7" /></svg>
+        Overview
+      </a>
+      <a class="nav-link" href="#attention">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h3" /></svg>
+        Transactions
+      </a>
+      <a class="nav-link" href="#pulse">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2" /><circle cx="12" cy="6" r="2" /><circle cx="19" cy="15" r="2" /><path d="m6.5 16.5 4-8m3 0 4 5" /></svg>
+        Insights
+      </a>
+      <a class="nav-link" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10h10A10 10 0 1 1 12 2Z" /><path d="M15 2.5A10 10 0 0 1 21.5 9H15V2.5Z" /></svg>
+        Budgets
+      </a>
+      <a class="nav-link" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /></svg>
+        Cards
+      </a>
+      <a class="nav-link" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /><path d="m18.5 5.5-4.3 4.3" /></svg>
+        Goals
+      </a>
+      <a class="nav-link" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 21a7.5 7.5 0 0 1 15 0" /></svg>
+        Profile
+      </a>
+      <a class="nav-link" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19 13.5v-3l2-1.5-2-3.4-2.5 1A8 8 0 0 0 14 5.2L13.5 2h-3L10 5.2a8 8 0 0 0-2.5 1.4l-2.5-1L3 9l2 1.5v3L3 15l2 3.4 2.5-1A8 8 0 0 0 10 18.8l.5 3.2h3l.5-3.2a8 8 0 0 0 2.5-1.4l2.5 1 2-3.4-2-1.5Z" /></svg>
+        Settings
+      </a>
+    </nav>
+
+    <button class="logout" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m5-4 4-4-4-4m4 4H9" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main id="overview">
+    <header class="page-header">
+      <div><h1>Good morning, Mira <span aria-hidden="true">👋</span></h1><p>Here’s your financial overview for today.</p></div>
+      <button class="notification" type="button" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" /></svg><span></span>
+      </button>
+    </header>
+
+    <section class="balance-row" aria-label="Account balance">
+      <div><p>Current balance</p><strong>CHF 8,420<span>.50</span></strong><small>Available funds</small></div>
+      <a routerLink="/accounts">View accounts <span aria-hidden="true">›</span></a>
+    </section>
+
+    <section class="pulse-card" id="pulse" aria-labelledby="pulse-title">
+      <div class="section-heading">
+        <h2 id="pulse-title">Financial pulse <span class="info" aria-label="About financial pulse">i</span></h2>
+        <label class="period-select">
+          <span class="visually-hidden">Financial pulse period</span>
+          <select aria-label="Financial pulse period">
+            <option>This month</option>
+            <option>30 days</option>
+            <option>90 days</option>
+          </select>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
+        </label>
+      </div>
+
+      <div class="pulse-visual">
+        <svg class="orbit" viewBox="0 0 720 380" role="img" aria-label="Financial activity pulse showing 94 percent normal activity">
+          <defs>
+            <linearGradient id="pulse-gradient" x1="80" y1="280" x2="640" y2="120" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#00d8ff" /><stop offset=".43" stop-color="#536cff" /><stop offset=".7" stop-color="#be2dff" /><stop offset="1" stop-color="#ff244f" />
+            </linearGradient>
+            <radialGradient id="target-glow"><stop stop-color="#fff" /><stop offset=".16" stop-color="#ff8ea5" /><stop offset=".4" stop-color="#ff2557" /><stop offset="1" stop-color="#ff2557" stop-opacity="0" /></radialGradient>
+            <filter id="soft-glow"><feGaussianBlur stdDeviation="5" /></filter>
+          </defs>
+          <g class="orbit-lines">
+            <ellipse cx="359" cy="188" rx="277" ry="129" transform="rotate(-5 359 188)" />
+            <ellipse cx="359" cy="188" rx="239" ry="106" transform="rotate(-5 359 188)" />
+            <ellipse cx="359" cy="188" rx="199" ry="83" transform="rotate(-5 359 188)" />
+            <path d="M96 231C123 89 307 30 493 69c77 16 143 64 151 119" />
+            <path d="M111 253c90 87 269 92 411 38 75-29 117-71 122-111" />
+          </g>
+          <path class="pulse-trail glow" d="M102 205C136 88 291 44 466 74c104 18 169 76 181 132" />
+          <path class="pulse-trail" d="M102 205C136 88 291 44 466 74c104 18 169 76 181 132" />
+          <g class="particles cyan">
+            <circle cx="102" cy="206" r="5" /><circle cx="114" cy="178" r="3" /><circle cx="128" cy="151" r="6" /><circle cx="143" cy="129" r="3" /><circle cx="165" cy="109" r="5" /><circle cx="192" cy="91" r="3" /><circle cx="222" cy="78" r="5" /><circle cx="258" cy="68" r="3" />
+            <circle cx="120" cy="239" r="3" /><circle cx="138" cy="259" r="5" /><circle cx="163" cy="275" r="3" /><circle cx="194" cy="289" r="5" /><circle cx="230" cy="299" r="3" /><circle cx="267" cy="304" r="5" />
+            <circle cx="153" cy="196" r="2" /><circle cx="181" cy="145" r="2" /><circle cx="214" cy="120" r="2" /><circle cx="249" cy="103" r="2" /><circle cx="190" cy="242" r="2" /><circle cx="227" cy="267" r="2" />
+          </g>
+          <g class="particles purple">
+            <circle cx="305" cy="64" r="4" /><circle cx="350" cy="63" r="3" /><circle cx="396" cy="69" r="5" /><circle cx="438" cy="80" r="3" /><circle cx="479" cy="95" r="5" /><circle cx="519" cy="116" r="3" /><circle cx="550" cy="140" r="5" /><circle cx="575" cy="164" r="3" />
+            <circle cx="307" cy="303" r="3" /><circle cx="352" cy="297" r="5" /><circle cx="398" cy="289" r="3" /><circle cx="443" cy="277" r="5" /><circle cx="483" cy="260" r="3" /><circle cx="519" cy="242" r="5" />
+            <circle cx="330" cy="103" r="2" /><circle cx="372" cy="95" r="2" /><circle cx="416" cy="104" r="2" /><circle cx="457" cy="126" r="2" /><circle cx="384" cy="263" r="2" /><circle cx="428" cy="247" r="2" />
+          </g>
+          <g class="particles red">
+            <circle cx="601" cy="190" r="4" /><circle cx="616" cy="208" r="3" /><circle cx="628" cy="228" r="5" /><circle cx="636" cy="249" r="3" /><circle cx="642" cy="271" r="5" /><circle cx="617" cy="273" r="2" /><circle cx="590" cy="250" r="3" />
+          </g>
+          <g class="target" transform="translate(643 271)">
+            <circle r="50" /><circle r="38" /><circle r="27" /><circle r="17" /><circle class="target-glow" r="14" /><circle class="target-core" r="5" />
+          </g>
+        </svg>
+        <div class="score"><strong>{{ pulseScore() }}%</strong><span>Looks normal</span></div>
+      </div>
+
+      <div class="legend" aria-label="Pulse risk legend"><span><i class="normal"></i>Normal</span><span><i class="unusual"></i>Unusual</span><span><i class="risk"></i>High risk</span></div>
+      <div class="pulse-footer">
+        <span class="shield" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3.4 9.5 8 11 4.6-1.5 8-5.5 8-11V5l-8-3Z" /><path d="m8.5 12 2.3 2.3 4.8-5" /></svg></span>
+        <p>Your financial activity is mostly within your normal pattern.</p>
+        <a routerLink="/pulse/how-it-works">How it works <span aria-hidden="true">›</span></a>
+      </div>
+    </section>
+
+    <section class="attention" id="attention" aria-labelledby="attention-title">
+      <div class="attention-heading"><h2 id="attention-title">Needs your attention <span>{{ attentionItems.length }}</span></h2></div>
+      <div class="attention-list">
+        @for (item of attentionItems; track item.id) {
+          <a class="attention-item" [attr.data-level]="item.level" [routerLink]="['/activity', item.id]" [attr.aria-label]="'View details for ' + item.merchant + ', ' + item.amount">
+            <span class="transaction-icon" [attr.data-icon]="item.icon" aria-hidden="true">
+              @switch (item.icon) {
+                @case ('bag') { <svg viewBox="0 0 24 24"><path d="M6 8h12l1 13H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" /></svg> }
+                @case ('car') { <svg viewBox="0 0 24 24"><path d="m5 16-1-2 2-7h12l2 7-1 2M5 16h14v4h-2v-2H7v2H5v-4Zm2-3h2m6 0h2" /></svg> }
+                @case ('music') { <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M8 10c3-1 6 0 8 1M8.5 13c2.5-.5 5 .2 7 1.3M9 16c2-.2 4 .3 5.5 1.2" /></svg> }
+              }
+            </span>
+            <div class="transaction-copy"><h3>{{ item.merchant }}</h3><p>{{ item.day }}, {{ item.time }}  ·  {{ item.category }}</p><strong>{{ item.reason }}</strong></div>
+            <p class="transaction-amount">{{ item.amount }}</p>
+            <span class="confidence">{{ item.score }}%</span>
+            <span class="review-chevron" aria-hidden="true">›</span>
+          </a>
+        }
+      </div>
+    </section>
+
+    <section class="explain-card" aria-labelledby="explain-title">
+      <span class="spark" aria-hidden="true">✦</span>
+      <div><h2 id="explain-title">Explain my activity</h2><p>Get a personalized summary<br />of your financial day.</p></div>
+      <button type="button" routerLink="/activity" aria-label="Explain my activity"><span aria-hidden="true">→</span></button>
+    </section>
+  </main>
+</div>

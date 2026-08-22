@@ -1,0 +1,87 @@
+<main class="accounts-shell">
+  <header class="topbar">
+    <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
+    <button class="settings-button" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19 13.5v-3l2-1.5-2-3.4-2.5 1A8 8 0 0 0 14 5.2L13.5 2h-3L10 5.2a8 8 0 0 0-2.5 1.4l-2.5-1L3 9l2 1.5v3L3 15l2 3.4 2.5-1A8 8 0 0 0 10 18.8l.5 3.2h3l.5-3.2a8 8 0 0 0 2.5-1.4l2.5 1 2-3.4-2-1.5Z" /></svg>
+      Manage accounts
+    </button>
+  </header>
+
+  <section class="hero" aria-labelledby="accounts-title">
+    <div>
+      <p class="eyebrow"><span aria-hidden="true">✦</span> Your accounts</p>
+      <h1 id="accounts-title">Everything you have,<br />in one clear view.</h1>
+      <p>See available funds, recent activity, and how your money is distributed across Pulse Bank.</p>
+    </div>
+    <div class="total-card" aria-label="Total balance CHF 8,420.50">
+      <small>Total balance</small>
+      <strong>CHF 8,420<span>.50</span></strong>
+      <p><i aria-hidden="true"></i> Across 3 active accounts</p>
+    </div>
+  </section>
+
+  <section class="account-picker" aria-labelledby="account-picker-title">
+    <div class="section-heading"><p class="eyebrow">Account balances</p><h2 id="account-picker-title">Choose an account</h2></div>
+    <div class="account-grid">
+      @for (account of accounts; track account.id) {
+        <button class="account-card" type="button" [attr.data-tone]="account.tone" [class.selected]="selectedAccountId() === account.id" [attr.aria-pressed]="selectedAccountId() === account.id" (click)="selectAccount(account.id)">
+          <span class="account-icon" aria-hidden="true">
+            @switch (account.id) {
+              @case ('everyday') { <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h3" /></svg> }
+              @case ('savings') { <svg viewBox="0 0 24 24"><path d="M4 10h16v10H4V10Zm2 0V7l6-3 6 3v3M8 14h8M9 20v-3m6 3v-3" /></svg> }
+              @case ('travel') { <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z" /></svg> }
+            }
+          </span>
+          <span class="account-copy"><strong>{{ account.name }}</strong><small>{{ account.type }}</small></span>
+          <span class="account-balance"><small>Balance</small><strong>{{ account.balance }}</strong></span>
+          <span class="selection-mark" aria-hidden="true">✓</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="account-detail" [attr.data-tone]="selectedAccount().tone" aria-labelledby="selected-account-title">
+    <div class="detail-heading">
+      <div><p class="eyebrow">Selected account</p><h2 id="selected-account-title">{{ selectedAccount().name }}</h2><span>{{ selectedAccount().number }} · {{ selectedAccount().detail }}</span></div>
+      <button type="button">Account details <span aria-hidden="true">→</span></button>
+    </div>
+
+    <div class="balance-grid">
+      <article><small>Current balance</small><strong>{{ selectedAccount().balance }}</strong><p>Updated moments ago</p></article>
+      <article><small>Available to spend</small><strong>{{ selectedAccount().available }}</strong><p>No pending holds</p></article>
+      <article><small>This month</small><strong class="positive">+ CHF 1,940.15</strong><p>Income minus spending</p></article>
+    </div>
+
+    <div class="cash-flow" aria-labelledby="cash-flow-title">
+      <div class="cash-flow-copy"><p class="eyebrow">August cash flow</p><h3 id="cash-flow-title">You’ve kept 28% of this month’s income.</h3><p>CHF 6,850.00 came in and CHF 4,909.85 went out.</p></div>
+      <div class="cash-flow-visual" aria-label="Income CHF 6,850, spending CHF 4,909.85, remaining CHF 1,940.15">
+        <div><span>Income</span><i class="income"></i><strong>CHF 6,850</strong></div>
+        <div><span>Spent</span><i class="spent"></i><strong>CHF 4,910</strong></div>
+        <div><span>Kept</span><i class="kept"></i><strong>CHF 1,940</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="transactions" aria-labelledby="transactions-title">
+    <div class="list-heading"><div><p class="eyebrow">Latest activity</p><h2 id="transactions-title">Recent transactions</h2></div><button type="button">Download statement</button></div>
+    <div class="transaction-list">
+      @for (transaction of selectedAccount().transactions; track transaction.merchant + transaction.date) {
+        <article>
+          <span class="transaction-icon" [class.incoming]="transaction.incoming" aria-hidden="true">{{ transaction.icon }}</span>
+          <div><strong>{{ transaction.merchant }}</strong><small>{{ transaction.category }} · {{ transaction.date }}</small></div>
+          <span class="transaction-status">Completed</span>
+          <strong class="transaction-amount" [class.incoming]="transaction.incoming">{{ transaction.amount }}</strong>
+          <button type="button" [attr.aria-label]="'View ' + transaction.merchant + ' transaction'"><span aria-hidden="true">›</span></button>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="insight-card" aria-labelledby="account-insight-title">
+    <span aria-hidden="true">✦</span>
+    <div><p class="eyebrow">Account insight</p><h2 id="account-insight-title">Your available funds are comfortably above upcoming payments.</h2><p>Based on detected bills and subscriptions, CHF 1,240.00 is expected before your next salary payment.</p></div>
+    <a routerLink="/activity">See daily summary <span aria-hidden="true">→</span></a>
+  </section>
+
+  <footer><p>Balances are shown in CHF and were updated moments ago.</p><a routerLink="/">Return to overview</a></footer>
+</main>

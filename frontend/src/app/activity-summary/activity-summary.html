@@ -1,0 +1,80 @@
+<main class="summary-shell">
+  <header class="summary-nav">
+    <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
+    <span class="date-pill">Today · 21 August</span>
+  </header>
+
+  <section class="intro" aria-labelledby="summary-title">
+    <div>
+      <p class="eyebrow"><span aria-hidden="true">✦</span> Your daily summary</p>
+      <h1 id="summary-title">Here’s how your financial day looks, Mira.</h1>
+      <p class="lead">Most of your activity followed your usual routine. Three transactions are worth a closer look.</p>
+    </div>
+    <div class="pulse-score" aria-label="Financial pulse score 94 out of 100">
+      <span>Financial pulse</span>
+      <strong>94<small>/100</small></strong>
+      <p><i aria-hidden="true"></i> Looks healthy</p>
+    </div>
+  </section>
+
+  <section class="narrative-card" aria-labelledby="narrative-title">
+    <span class="summary-spark" aria-hidden="true">✦</span>
+    <div>
+      <p class="eyebrow">Personalized for you</p>
+      <h2 id="narrative-title">A mostly familiar day, with one larger purchase.</h2>
+      <p>Your Apple Store payment accounts for most of today’s spending. Your Uber ride began outside your usual area, while Spotify renewed at a slightly higher price. Everything else matches your normal pattern.</p>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Today’s activity at a glance">
+    <article>
+      <span class="stat-icon violet" aria-hidden="true">↗</span>
+      <div><small>Reviewed spending</small><strong>CHF 1,548.30</strong><p>Across 3 highlighted payments</p></div>
+    </article>
+    <article>
+      <span class="stat-icon green" aria-hidden="true">✓</span>
+      <div><small>Normal activity</small><strong>94%</strong><p>Consistent with your routine</p></div>
+    </article>
+    <article>
+      <span class="stat-icon blue" aria-hidden="true">◎</span>
+      <div><small>Top category</small><strong>Electronics</strong><p>CHF 1,480.00 spent today</p></div>
+    </article>
+  </section>
+
+  <section class="attention-summary" aria-labelledby="attention-summary-title">
+    <div class="section-heading">
+      <div><p class="eyebrow">Needs your attention</p><h2 id="attention-summary-title">What stood out today</h2></div>
+      <span>{{ attentionTransactions.length }} transactions</span>
+    </div>
+
+    <div class="summary-list">
+      @for (transaction of attentionTransactions; track transaction.id) {
+        <a class="summary-item" [attr.data-level]="transaction.level" [routerLink]="['/activity', transaction.id]" [attr.aria-label]="'Review ' + transaction.merchant + ', ' + transaction.amount">
+          <span class="merchant-icon" [attr.data-icon]="transaction.icon" aria-hidden="true">
+            @switch (transaction.icon) {
+              @case ('bag') { <svg viewBox="0 0 24 24"><path d="M6 8h12l1 13H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" /></svg> }
+              @case ('car') { <svg viewBox="0 0 24 24"><path d="m5 16-1-2 2-7h12l2 7-1 2M5 16h14v4h-2v-2H7v2H5v-4Zm2-3h2m6 0h2" /></svg> }
+              @case ('music') { <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M8 10c3-1 6 0 8 1M8.5 13c2.5-.5 5 .2 7 1.3M9 16c2-.2 4 .3 5.5 1.2" /></svg> }
+            }
+          </span>
+          <span class="merchant-copy"><strong>{{ transaction.merchant }}</strong><small>{{ transaction.day }}, {{ transaction.time }} · {{ transaction.category }}</small><em>{{ transaction.reason }}</em></span>
+          <span class="amount"><strong>{{ transaction.amount }}</strong><small>{{ transaction.score }}% unusual</small></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="insight-card" aria-labelledby="insight-title">
+    <span class="insight-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V20h8v-4.3A7 7 0 0 0 12 3Z" /><path d="M9 23h6M9 11l2 2 4-5" /></svg>
+    </span>
+    <div><p class="eyebrow">One useful insight</p><h2 id="insight-title">Your recurring payments are changing.</h2><p>Spotify is the first subscription increase we’ve seen this month. Reviewing subscriptions now could help keep next month’s spending predictable.</p></div>
+    <button type="button" routerLink="/subscriptions">Review subscriptions <span aria-hidden="true">→</span></button>
+  </section>
+
+  <footer>
+    <p>This summary is based on activity available up to 14:32 today.</p>
+    <a routerLink="/">Return to overview</a>
+  </footer>
+</main>
