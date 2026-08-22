@@ -60,6 +60,8 @@ h1, h2, h3, p { margin-top: 0; }
 .profile > span:last-child { display: grid; min-width: 0; }
 .profile strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; }
 .profile small { color: #7d8993; font-size: 10px; }
+.profile button { margin-left: auto; padding: 6px 8px; border: 0; border-radius: 8px; color: var(--brand-deep); background: var(--brand-soft); font-size: 10px; font-weight: 800; }
+.profile button:hover { background: #dcebf5; }
 
 main { min-width: 0; padding: 31px 34px 40px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; }

@@ -1,7 +1,8 @@
 # Nivo AG anomaly backend
 
-Standalone FastAPI backend for `frontend-company/`. It does not import from or
-modify the repository's shared `backend/` application.
+Standalone FastAPI backend for the company-client workspace in `frontend/`.
+The earlier React prototype remains in `frontend-company/`, while the integrated
+Angular app reaches this service through `/company-api`.
 
 ## Included snapshots
 
@@ -19,7 +20,7 @@ cd backend-company
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8001
 ```
 
 Windows PowerShell activation:
@@ -28,7 +29,7 @@ Windows PowerShell activation:
 .venv\Scripts\Activate.ps1
 ```
 
-API documentation is available at `http://localhost:8000/docs`.
+API documentation is available at `http://localhost:8001/docs`.
 
 ## Endpoints
 
@@ -53,4 +54,3 @@ NIVO_CORS_ORIGINS=http://localhost:5173,http://localhost:4173
 ```bash
 pytest
 ```
-

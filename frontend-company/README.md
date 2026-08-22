@@ -25,7 +25,7 @@ npm run dev
 Create `.env.local` only when a backend is available:
 
 ```bash
-VITE_ANOMALY_API_BASE_URL=http://localhost:8000
+VITE_ANOMALY_API_BASE_URL=http://localhost:8001
 ```
 
 Without that variable, the app keeps the same built-in model snapshot. No result

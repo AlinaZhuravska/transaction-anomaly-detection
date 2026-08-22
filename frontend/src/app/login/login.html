@@ -1,0 +1,50 @@
+<main class="login-page">
+  <section class="login-shell" aria-labelledby="login-title">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span><strong>Pulse</strong><small>Bank</small></span>
+    </div>
+
+    <div class="welcome-panel">
+      <p class="eyebrow">Secure client access</p>
+      <h1 id="login-title">One login.<br />The right financial view.</h1>
+      <p>Choose how you bank and we’ll open the experience designed for your account.</p>
+      <div class="trust-list" aria-label="Platform benefits">
+        <span><i aria-hidden="true">✓</i> Transaction anomaly monitoring</span>
+        <span><i aria-hidden="true">✓</i> Client-specific account insights</span>
+        <span><i aria-hidden="true">✓</i> Human-led review and decisions</span>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="login()" novalidate>
+      <header><p>Welcome back</p><h2>Sign in to Pulse Bank</h2></header>
+
+      <fieldset>
+        <legend>Choose your client type</legend>
+        <div class="client-options">
+          <button type="button" [attr.aria-pressed]="selectedClient() === 'private'" (click)="selectClient('private')">
+            <span aria-hidden="true">◇</span><strong>Private client</strong><small>Personal accounts and spending insights</small>
+          </button>
+          <button type="button" [attr.aria-pressed]="selectedClient() === 'company'" (click)="selectClient('company')">
+            <span aria-hidden="true">▦</span><strong>Company client</strong><small>Portfolio monitoring and anomaly review</small>
+          </button>
+        </div>
+      </fieldset>
+
+      <label>
+        <span>Email address</span>
+        <input type="email" formControlName="email" autocomplete="username" placeholder="name@example.ch" />
+        @if (form.controls.email.touched && form.controls.email.invalid) { <small class="field-error">Enter a valid email address.</small> }
+      </label>
+
+      <label>
+        <span>Password</span>
+        <input type="password" formControlName="password" autocomplete="current-password" placeholder="Enter your password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) { <small class="field-error">Password must contain at least four characters.</small> }
+      </label>
+
+      <button class="submit-button" type="submit">Continue as {{ selectedClient() === 'company' ? 'company client' : 'private client' }} <span aria-hidden="true">→</span></button>
+      <p class="demo-note">Demo access chooses the correct client workspace. Connect this screen to your identity provider before production.</p>
+    </form>
+  </section>
+</main>

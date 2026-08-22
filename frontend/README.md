@@ -1,16 +1,35 @@
-# AngularApp
+# Pulse Bank frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.5.
+One Angular application now serves both Pulse Bank client experiences:
+
+- private clients use the personal financial overview and transaction flows;
+- company clients use the Nivo AG account and anomaly-review workspace;
+- `/login` selects the client type and protects the corresponding routes.
+
+The current login is a demo client selector backed by session storage. Replace
+it with the bank identity provider and server-issued roles before production.
 
 ## Development server
 
-To start a local development server, run:
+Run the services in separate terminals:
 
 ```bash
-ng serve
+# Private-client API
+cd backend-java
+mvn spring-boot:run
+
+# Company anomaly API
+cd backend-company
+source .venv/bin/activate
+uvicorn app.main:app --reload --port 8001
+
+# Shared Angular frontend
+cd frontend
+pnpm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200/login`. The Angular proxy sends private API calls
+to port `8080` and company anomaly calls to port `8001`.
 
 ## Code scaffolding
 

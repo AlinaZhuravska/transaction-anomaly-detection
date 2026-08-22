@@ -16,7 +16,8 @@
     @if (dashboard(); as dashboard) {
       <div class="profile">
         <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
-        <span><strong>{{ dashboard.user.firstName }}</strong><small>Business account</small></span>
+        <span><strong>{{ dashboard.user.firstName }}</strong><small>Private client</small></span>
+        <button type="button" (click)="logout()">Sign out</button>
       </div>
     }
   </aside>
@@ -26,7 +27,7 @@
       <header class="topbar">
         <div>
           <p>Data through 29 December 2025</p>
-          <h1>Good morning, {{ dashboard.user.firstName }} — your 2025 business overview <span aria-hidden="true">✦</span></h1>
+          <h1>Good morning, {{ dashboard.user.firstName }} — your 2025 financial overview <span aria-hidden="true">✦</span></h1>
         </div>
         <button class="notification" type="button" aria-label="Notifications"><span aria-hidden="true">♢</span></button>
       </header>
@@ -45,7 +46,7 @@
             <span><small>Money in</small><strong>+ {{ formatMoney(insights().income) }}</strong></span>
             <span><small>Expenses</small><strong>− {{ formatMoney(insights().expenses) }}</strong></span>
           </div>
-          <a routerLink="/accounts">Business account details <span aria-hidden="true">→</span></a>
+          <a routerLink="/accounts">View account details <span aria-hidden="true">→</span></a>
         </article>
 
         <article class="pulse-card" aria-labelledby="pulse-title">
