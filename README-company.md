@@ -35,6 +35,38 @@ Account1 and Account3 independently.
 > adapter or shared API contract is required before replacing the current ML
 > service directly.
 
+## Anomaly-detection model
+
+The standalone backend runs an **unsupervised three-model ensemble** on the
+submitted Account3 transaction history. It is fitted during each analysis and
+does not require labelled fraud examples or a pre-trained model file.
+
+The preprocessing pipeline infers the account being analysed, normalizes the
+counterparty regardless of transaction direction, fills missing numerical
+values with the median and applies `RobustScaler`. Each transaction is
+represented by 12 behavioural features:
+
+- transaction amount on a logarithmic scale;
+- amount relative to the usual value for the counterparty and transaction type;
+- counterparty frequency, daily activity and same-counterparty daily activity;
+- cyclical month, weekday and day-of-month encodings.
+
+| Detector | What it identifies |
+|---|---|
+| Isolation Forest | Transactions that are easier to isolate from the overall dataset |
+| Local Outlier Factor | Transactions that differ from their nearest behavioural neighbours |
+| PCA reconstruction | Transactions that do not fit the dataset's main statistical structure |
+
+Because the detectors produce different raw scales, their results are converted
+to percentile scores from `0` to `1`. The final `consensus_anomaly_score` is the
+median of the three percentile scores. `model_agreement` shows how many models
+place the transaction in their own top 10% most unusual results, and
+`anomaly_rank` orders all transactions from the most to the least unusual.
+
+These values describe **relative unusualness within the uploaded account
+history**. They are not fraud probabilities and must support, rather than
+replace, review by a bank administrator.
+
 ## Run the standalone demo
 
 Backend — terminal 1:
