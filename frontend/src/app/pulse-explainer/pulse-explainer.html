@@ -2,10 +2,6 @@
   <header class="topbar">
     <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
     <app-logout-button />
-    <span class="privacy-pill">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.5 3.4 9.5 8 11 4.6-1.5 8-5.5 8-11V5l-8-3Z" /><path d="m8.5 12 2.3 2.3 4.8-5" /></svg>
-      Private and secure
-    </span>
   </header>
 
   @if (dashboard(); as dashboard) {
@@ -30,19 +26,19 @@
     </div>
     <div class="distribution" [attr.aria-label]="'Activity distribution: ' + dashboard.pulse.distribution.normal + ' percent normal, ' + dashboard.pulse.distribution.unusual + ' percent unusual, ' + dashboard.pulse.distribution.high + ' percent high attention'">
       <div class="bar"><i class="normal"></i><i class="unusual"></i><i class="high"></i></div>
-      <div class="legend">
-        <span><i class="normal-dot"></i><strong>{{ dashboard.pulse.distribution.normal }}%</strong><small>Normal</small></span>
-        <span><i class="unusual-dot"></i><strong>{{ dashboard.pulse.distribution.unusual }}%</strong><small>Unusual</small></span>
-        <span><i class="high-dot"></i><strong>{{ dashboard.pulse.distribution.high }}%</strong><small>High attention</small></span>
-      </div>
+      <ul class="legend">
+        <li><i class="normal-dot"></i><strong>{{ dashboard.pulse.distribution.normal }}%</strong><small>Normal</small></li>
+        <li><i class="unusual-dot"></i><strong>{{ dashboard.pulse.distribution.unusual }}%</strong><small>Unusual</small></li>
+        <li><i class="high-dot"></i><strong>{{ dashboard.pulse.distribution.high }}%</strong><small>High attention</small></li>
+      </ul>
     </div>
   </section>
 
   <section class="signals-section" aria-labelledby="signals-title">
     <div class="section-heading"><p class="eyebrow">What we compare</p><h2 id="signals-title">Four signals shape each explanation.</h2><p>Each transaction is considered in context. One unusual signal can stand out even when the others look familiar.</p></div>
-    <div class="signal-grid">
+    <ul class="signal-grid">
       @for (signalItem of signals; track signalItem.id) {
-        <article>
+        <li>
           <span class="signal-icon" [attr.data-icon]="signalItem.id" aria-hidden="true">
             @switch (signalItem.id) {
               @case ('amount') { <svg viewBox="0 0 24 24"><path d="m4 18 6-6 4 4 6-9m-5 0h5v5" /></svg> }
@@ -54,9 +50,9 @@
           <span class="number">0{{ $index + 1 }}</span>
           <h3>{{ signalItem.title }}</h3>
           <p>{{ signalItem.description }}</p>
-        </article>
+        </li>
       }
-    </div>
+    </ul>
   </section>
 
   <section class="process-section" aria-labelledby="process-title">
@@ -71,11 +67,11 @@
 
   <section class="levels-section" aria-labelledby="levels-title">
     <div class="section-heading"><p class="eyebrow">When something stands out</p><h2 id="levels-title">Not every difference has the same importance.</h2></div>
-    <div class="level-list">
-      <article class="level normal-level"><span class="level-mark">✓</span><div><strong>Normal activity</strong><p>Fits closely with your usual spending patterns.</p></div><small>No action needed</small></article>
-      <article class="level unusual-level"><span class="level-mark">!</span><div><strong>Unusual activity</strong><p>One or more details differ from your routine.</p></div><small>Worth a quick look</small></article>
-      <article class="level high-level"><span class="level-mark">!</span><div><strong>High attention</strong><p>The transaction is significantly different from your normal activity.</p></div><small>Review recommended</small></article>
-    </div>
+    <ul class="level-list">
+      <li class="level normal-level"><span class="level-mark">✓</span><div><strong>Normal activity</strong><p>Fits closely with your usual spending patterns.</p></div><small>No action needed</small></li>
+      <li class="level unusual-level"><span class="level-mark">!</span><div><strong>Unusual activity</strong><p>One or more details differ from your routine.</p></div><small>Worth a quick look</small></li>
+      <li class="level high-level"><span class="level-mark">!</span><div><strong>High attention</strong><p>The transaction is significantly different from your normal activity.</p></div><small>Review recommended</small></li>
+    </ul>
   </section>
 
   <section class="feedback-card" aria-labelledby="feedback-title">
@@ -86,20 +82,20 @@
 
   <section class="questions" aria-labelledby="questions-title">
     <div class="section-heading"><p class="eyebrow">Common questions</p><h2 id="questions-title">A little more detail.</h2></div>
-    <div class="question-list">
-      <article [class.open]="openQuestion() === 'score'">
+    <ul class="question-list">
+      <li [class.open]="openQuestion() === 'score'">
         <button type="button" [attr.aria-expanded]="openQuestion() === 'score'" (click)="toggleQuestion('score')"><span>Does a lower pulse score mean fraud?</span><i aria-hidden="true">⌄</i></button>
         @if (openQuestion() === 'score') { <p>No. It means more activity differs from your recent patterns. You should review highlighted transactions, but an unusual transaction can still be completely legitimate.</p> }
-      </article>
-      <article [class.open]="openQuestion() === 'data'">
+      </li>
+      <li [class.open]="openQuestion() === 'data'">
         <button type="button" [attr.aria-expanded]="openQuestion() === 'data'" (click)="toggleQuestion('data')"><span>What information is used?</span><i aria-hidden="true">⌄</i></button>
         @if (openQuestion() === 'data') { <p>Financial Pulse uses transaction information already available in your Pulse Bank account, such as amount, merchant category, location, and time.</p> }
-      </article>
-      <article [class.open]="openQuestion() === 'control'">
+      </li>
+      <li [class.open]="openQuestion() === 'control'">
         <button type="button" [attr.aria-expanded]="openQuestion() === 'control'" (click)="toggleQuestion('control')"><span>Can Financial Pulse block a payment?</span><i aria-hidden="true">⌄</i></button>
         @if (openQuestion() === 'control') { <p>This explanation view does not block payments. Security actions are only shown when you report activity you do not recognize.</p> }
-      </article>
-    </div>
+      </li>
+    </ul>
   </section>
 
   <footer><p>Your pulse is an informational account-safety signal, not financial advice.</p><a routerLink="/">Back to overview</a></footer>

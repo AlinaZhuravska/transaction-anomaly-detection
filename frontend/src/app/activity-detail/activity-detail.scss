@@ -45,24 +45,25 @@ button { cursor: pointer; }
 .analysis-heading p { margin: 0 0 21px; color: var(--muted); font-size: 16px; }
 .factor-list { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #060c1b; }
 .factor + .factor { border-top: 1px solid var(--line); }
-.factor > button { width: 100%; min-height: 108px; display: grid; grid-template-columns: 70px minmax(0, 1fr) 190px 25px; align-items: center; gap: 18px; padding: 13px 26px; border: 0; color: var(--text); background: transparent; text-align: left; }
+.factor > button { width: 100%; min-width: 0; min-height: 108px; display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 190px) 25px; align-items: center; gap: 18px; padding: 13px 26px; border: 0; color: var(--text); background: transparent; text-align: left; }
 .factor > button:hover { background: rgba(255,255,255,.015); }
 .factor-icon { width: 64px; height: 64px; display: grid; place-items: center; border: 1px solid rgba(124, 59, 255, .17); border-radius: 50%; color: #9149ff; background: radial-gradient(circle at 30% 25%, rgba(112, 42, 189, .25), rgba(18, 18, 49, .75)); }
 .factor[data-tone='risk'] .factor-icon { color: var(--risk); border-color: rgba(74, 26, 45, .25); background: radial-gradient(circle at 30% 25%, rgba(74, 26, 45, .24), rgba(30, 14, 36, .75)); }
 .factor-icon[data-icon='location'] { color: #00b9ff; background: radial-gradient(circle at 30% 25%, rgba(0, 98, 160, .28), rgba(7, 24, 49, .75)); }
 .factor-icon svg { width: 35px; height: 35px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.factor-copy { min-width: 0; }
 .factor-copy strong, .factor-copy small { display: block; }
-.factor-copy strong { margin-bottom: 7px; font-size: 16px; font-weight: 550; text-transform: uppercase; }
+.factor-copy strong { margin-bottom: 7px; font-size: 16px; font-weight: 550; overflow-wrap: anywhere; text-transform: uppercase; }
 .factor[data-tone='risk'] .factor-copy strong { color: var(--risk); }
-.factor-copy small { max-width: 390px; color: #a6adbc; font-size: 15px; line-height: 1.45; }
-.factor-result { justify-self: end; display: inline-flex; align-items: center; gap: 10px; color: #dce0e9; font-size: 16px; }
+.factor-copy small { max-width: 390px; color: #a6adbc; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.factor-result { min-width: 0; max-width: 100%; justify-self: end; display: inline-flex; align-items: center; gap: 10px; color: #dce0e9; font-size: 16px; overflow-wrap: anywhere; text-align: right; }
 .factor[data-tone='risk'] .factor-result { display: grid; color: var(--risk); font-size: 37px; line-height: .8; text-align: center; }
 .factor[data-tone='risk'] .factor-result::after { content: 'higher'; font-size: 14px; }
 .factor-result i { width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid #08b967; border-radius: 50%; color: #08c66e; font-style: normal; }
 .factor[data-tone='risk'] .factor-result i { display: none; }
 .chevron { justify-self: end; color: #c8b3e5; font-size: 23px; transition: transform .2s ease; }
 .factor.expanded .chevron { transform: rotate(180deg); }
-.factor-detail { margin: -8px 70px 20px 114px; padding: 12px 14px; border-left: 2px solid #293454; color: #8f98aa; background: #080f20; font-size: 13px; }
+.factor-detail { margin: -8px 70px 20px 114px; padding: 12px 14px; border-left: 2px solid #293454; color: #8f98aa; background: #080f20; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 
 .confirmation { margin-top: 34px; }
 .confirmation-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 27px; margin-top: 18px; }
@@ -160,7 +161,7 @@ button { cursor: pointer; }
   .anomaly-copy h2 { font-size: 12px; }
   .analysis-heading h2, .confirmation h2 { font-size: 21px; }
   .analysis-heading p { font-size: 13px; }
-  .factor > button { min-height: 93px; grid-template-columns: 49px 1fr auto 15px; gap: 10px; padding: 11px 12px; }
+  .factor > button { min-height: 93px; grid-template-columns: 49px minmax(0, 1fr) minmax(58px, 32%) 15px; gap: 10px; padding: 11px 12px; }
   .factor-icon { width: 46px; height: 46px; }
   .factor-icon svg { width: 27px; height: 27px; }
   .factor-copy strong { font-size: 12px; }
@@ -215,13 +216,13 @@ button { cursor: pointer; }
 .anomaly-copy h2 { color: #596477; }
 .anomaly-copy > strong span { color: #7a8497; }
 
-.factor-list { border-color: #dde3ed; background: #ffffff; box-shadow: 0 7px 22px rgba(54, 64, 86, .045); }
+.factor-list { border-color: #dde3ed; background: transparent; box-shadow: none; }
 .factor + .factor { border-color: #e1e6ef; }
 .factor[data-tone='risk'] {
   background: linear-gradient(90deg, #e5d2da, #f3e9ed);
 }
 .factor > button { color: #1b2437; }
-.factor > button:hover { background: #fafbfe; }
+.factor > button:hover { background: rgba(113, 49, 189, .04); }
 .factor-icon { background: radial-gradient(circle at 30% 25%, #eee5ff, #f8f6ff); }
 .factor[data-tone='risk'] .factor-icon { background: radial-gradient(circle at 30% 25%, #e5d2da, #faf6f8); }
 .factor-icon[data-icon='location'] { background: radial-gradient(circle at 30% 25%, #dff5ff, #f5fbff); }
