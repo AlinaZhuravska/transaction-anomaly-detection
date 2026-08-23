@@ -41,6 +41,8 @@ Die ML-Pipeline ist als unabhängiges Modul in das Backend integriert. Dadurch l
 * **Frontend:** React, TypeScript, Vite und Angular
 * **Backend:** Python, Java und FastAPI
 
+* ML model/ für die zukünftige Modellierung der Datensatz
+
 ---
 
 <div align="center">
