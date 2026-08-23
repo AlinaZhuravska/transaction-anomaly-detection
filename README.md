@@ -23,6 +23,7 @@ um die App zu starten ``` docker compose up --build ```
 - [Mission](#mission)
 - [Abgrenzung zu PostFinance-Lösungen](#abgrenzung-zu-postfinance-lösungen)
 - [MVP-Umfang](#mvp-umfang)
+- [Systemarchitektur](#systemarchitektur)
 - [Umsetzungsschritte](#umsetzungsschritte)
 - [Tech-Stack](#tech-stack)
 - [Erfolgskriterien](#erfolgskriterien)
@@ -94,6 +95,26 @@ Das **Cash & Multibanking Tool (CMT)** bietet bereits Kontenübersicht, Liquidit
 2. Eine wiederkehrende Ausgabe steigt.
 3. Ein zukünftiger Liquiditätspuffer wird unterschritten.
 
+## Systemarchitektur
+
+The Angular application talks only to the Java API. Spring Boot owns the public
+banking contract and sends transaction features to the internal FastAPI model
+endpoint. Python returns an explainable anomaly prediction, which Java maps to
+the frontend DTOs.
+
+```mermaid
+flowchart LR
+    A[Angular :4200] -->|/api/v1| B[Spring Boot :8080]
+    B -->|POST /predict| C[FastAPI ML :8000]
+    C -->|score, level, factors| B
+    B -->|banking JSON| A
+```
+
+FastAPI remains responsible for model inference and financial forecasting.
+Spring Boot is responsible for the customer-facing API, validation, resilience,
+and transaction decisions. If the ML service is temporarily unavailable, Java
+uses its built-in deterministic fallback analysis so the frontend remains usable.
+
 ### Aufbau einer Decision Card
 
 ```text
@@ -139,9 +160,10 @@ Optionen     → Was kann der Benutzer noch tun?
 | Bereich | Technologie | Zweck |
 |---|---|---|
 | Data/ML | Python, pandas oder Polars, scikit-learn | Datenverarbeitung, Mustererkennung und Prognose |
-| Backend | FastAPI | Versionierte Analyse- und Szenario-API |
+| ML API | FastAPI | Interne `/predict`-, Analyse- und Szenario-API |
+| Backend | Java 25, Spring Boot | Öffentliche Banking-API und ML-Orchestrierung |
 | Datenbank | PostgreSQL | MVP-Speicherung und späterer Pilotbetrieb |
-| Frontend | React | Schnelle interaktive Hackathon-Demo |
+| Frontend | Angular | Interaktive Banking- und Anomalie-Demo |
 | Textgenerierung | Regelbasierte Templates | Nachvollziehbare und kontrollierte Decision Cards |
 
 > [!CAUTION]

@@ -1,0 +1,104 @@
+<main class="subscriptions-shell" [attr.aria-busy]="loading()">
+  <header class="topbar">
+    <a routerLink="/activity" class="back-link"><span aria-hidden="true">‹</span> Back to daily summary</a>
+    <app-logout-button />
+  </header>
+
+  @if (summary(); as summary) {
+
+  <section class="hero" aria-labelledby="subscriptions-title">
+    <div>
+      <p class="eyebrow"><span aria-hidden="true">✦</span> Subscription overview</p>
+      <h1 id="subscriptions-title">Your recurring payments,<br />all in one place.</h1>
+      <p>See what changed, what’s renewing soon, and where your monthly spending goes.</p>
+    </div>
+    <div class="monthly-total" [attr.aria-label]="'Monthly subscription total ' + formatMoney(summary.monthlyTotal)">
+      <small>Monthly total</small>
+      <strong>{{ formatMoney(summary.monthlyTotal) }}</strong>
+      <p><i aria-hidden="true">↑</i> {{ formatMoney(summary.monthlyChange) }} this month</p>
+    </div>
+  </section>
+
+  <section class="overview-grid" aria-label="Subscription totals">
+    <article><span class="metric-icon violet" aria-hidden="true">◎</span><div><small>Active subscriptions</small><strong>{{ summary.activeCount }}</strong><p>Detected from recurring payments</p></div></article>
+    <article><span class="metric-icon attention" aria-hidden="true">↗</span><div><small>Price changes</small><strong>{{ summary.priceChangeCount }}</strong><p>{{ summary.priceChangeCount }} change needs review</p></div></article>
+    @if (nextRenewal(); as renewal) {
+    <article><span class="metric-icon blue" aria-hidden="true">◷</span><div><small>Next renewal</small><strong>{{ formatDate(renewal.nextRenewalAt) }}</strong><p>{{ renewal.merchantName }} · {{ formatMoney(renewal.currentAmount) }}</p></div></article>
+    }
+  </section>
+
+  @if (changedSubscription(); as changed) {
+  <section class="attention-card" aria-labelledby="change-title">
+    <div class="attention-heading">
+      <div><p class="eyebrow">Needs your attention</p><h2 id="change-title">{{ changed.merchantName }} price changed</h2></div>
+      <span>+{{ changed.detectedPriceChangePercentage }}%</span>
+    </div>
+    <div class="price-change">
+      <span class="service-logo spotify" aria-hidden="true">{{ icon(changed) }}</span>
+      <div class="service-copy"><strong>{{ changed.merchantName }}</strong><small>{{ changed.planName }} · Renews {{ formatDate(changed.nextRenewalAt) }}</small></div>
+      <div class="old-price"><small>Previous</small><s>{{ changed.previousAmount ? formatMoney(changed.previousAmount) : 'Not available' }}</s></div>
+      <span class="change-arrow" aria-hidden="true">→</span>
+      <div class="new-price"><small>New monthly price</small><strong>{{ formatMoney(changed.currentAmount) }}</strong></div>
+    </div>
+    <div class="change-note">
+      <span aria-hidden="true">i</span>
+      <p>This change was detected from {{ changed.detectedPaymentCountLast12Months }} recurring payments. Keeping it adds {{ formatMoney(yearlyDifference(changed)) }} to your yearly spending.</p>
+    </div>
+    <div class="attention-actions">
+      <button class="secondary" type="button">View payment history</button>
+      <button class="primary" type="button" routerLink="/subscriptions/savings" [queryParams]="{ subscription: changed.id }">Review options <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+  }
+
+  <section class="all-subscriptions" aria-labelledby="all-title">
+    <div class="list-heading">
+      <div><p class="eyebrow">Recurring payments</p><h2 id="all-title">All subscriptions</h2></div>
+      <div class="filters" aria-label="Filter subscriptions">
+        <button type="button" [class.active]="activeFilter() === 'all'" [attr.aria-pressed]="activeFilter() === 'all'" (click)="setFilter('all')">All</button>
+        <button type="button" [class.active]="activeFilter() === 'changed'" [attr.aria-pressed]="activeFilter() === 'changed'" (click)="setFilter('changed')">Changed</button>
+        <button type="button" [class.active]="activeFilter() === 'upcoming'" [attr.aria-pressed]="activeFilter() === 'upcoming'" (click)="setFilter('upcoming')">Upcoming</button>
+      </div>
+    </div>
+
+    <div class="subscription-list">
+      @for (subscription of visibleSubscriptions(); track subscription.id) {
+        <article class="subscription-row" [class.expanded]="expandedSubscription() === subscription.id" [attr.data-status]="subscription.status">
+          <button type="button" [attr.aria-expanded]="expandedSubscription() === subscription.id" (click)="toggleSubscription(subscription.id)">
+            <span class="service-logo" [attr.data-tone]="tone(subscription)" aria-hidden="true">{{ icon(subscription) }}</span>
+            <span class="service-copy"><strong>{{ subscription.merchantName }}</strong><small>{{ subscription.planName || 'Recurring payment' }}</small></span>
+            @if (subscription.status === 'changed') { <span class="status changed">Price changed</span> }
+            @if (subscription.status === 'upcoming') { <span class="status upcoming">Renews soon</span> }
+            @if (subscription.status === 'active') { <span class="status active-status">Active</span> }
+            <span class="renewal">Renews {{ formatDate(subscription.nextRenewalAt) }}</span>
+            <span class="row-price">{{ formatMoney(subscription.currentAmount) }}<small>/{{ subscription.billingCycle === 'monthly' ? 'month' : 'year' }}</small></span>
+            <span class="chevron" aria-hidden="true">⌄</span>
+          </button>
+          @if (expandedSubscription() === subscription.id) {
+            <div class="row-detail">
+              <p>Payment account <strong>{{ subscription.paymentAccountId }}</strong></p>
+              <div><button type="button">Payment history</button><button type="button">Manage subscription</button></div>
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="empty-state">No subscriptions match this filter.</p>
+      }
+    </div>
+  </section>
+
+  <section class="saving-tip" aria-labelledby="saving-title">
+    <span aria-hidden="true">✦</span>
+    @if (changedSubscription(); as changed) {
+    <div><p class="eyebrow">Transaction insight</p><h2 id="saving-title">You could save {{ formatMoney(changed.currentAmount) }} next month.</h2><p>Your recurring {{ changed.merchantName }} payment increased by {{ formatMoney(priceDifference(changed)) }}.</p></div>
+    <button type="button" routerLink="/subscriptions/savings" [queryParams]="{ subscription: changed.id }">Show me how <span aria-hidden="true">→</span></button>
+    }
+  </section>
+
+  <footer><p>Subscription information is based on recurring transactions detected on this account.</p><a routerLink="/activity">Back to daily summary</a></footer>
+  } @else if (error(); as message) {
+    <section class="saving-tip" role="alert"><div><h1>Recurring payments unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="saving-tip" aria-live="polite"><div><h1>Loading recurring payments…</h1></div></section>
+  }
+</main>

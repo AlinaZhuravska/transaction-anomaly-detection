@@ -1,0 +1,19 @@
+@let data = review();
+<section class="alert-window-panel" aria-labelledby="alert-window-title">
+  <header class="alert-window-heading">
+    <div><p class="eyebrow alert-text">Monthly anomaly review</p><h1 id="alert-window-title">Anomalies over the last month</h1><p>{{ data.alertWindow.startDate }} – {{ data.alertWindow.endDate }} · {{ data.alertWindow.totalTransactions }} transactions analyzed</p></div>
+    <div class="range-pill"><span aria-hidden="true">◷</span><strong>1 month</strong><small>{{ data.alertWindow.anomalyTransactions }} flagged entries</small></div>
+  </header>
+  <div class="window-summary" aria-label="Monthly anomaly summary"><span><small>Anomalies found</small><strong>{{ data.alertWindow.anomalies.length }}</strong></span><span><small>Review window</small><strong>{{ data.alertWindow.days }} days</strong></span><span><small>Transactions reviewed</small><strong>{{ data.alertWindow.totalTransactions }}</strong></span></div>
+  <div class="monthly-anomaly-list" aria-label="Anomalies in the selected one month range">
+    @for (anomaly of data.alertWindow.anomalies; track anomaly.transactionId; let index = $index) {
+      <article [class.selected]="anomaly.transactionId === data.alert.transactionId">
+        <span class="anomaly-index">{{ index + 1 }}</span>
+        <div class="monthly-anomaly-copy"><strong>{{ anomaly.title }}</strong><small>{{ anomaly.merchant }} · {{ anomaly.date }}</small></div>
+        <span class="monthly-anomaly-score"><small>Consensus</small><strong>{{ anomaly.consensus.toFixed(3) }}</strong></span>
+        <span class="monthly-anomaly-rank"><small>Relative rank</small><strong>#{{ anomaly.rank }}</strong></span>
+        <span class="monthly-anomaly-amount"><strong>{{ anomaly.amount }}</strong><small>{{ anomaly.agreement }} of 3 models agree</small></span>
+      </article>
+    }
+  </div>
+</section>

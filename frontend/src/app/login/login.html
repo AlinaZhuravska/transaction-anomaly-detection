@@ -1,0 +1,38 @@
+<main class="login-page">
+  <section class="login-shell" aria-labelledby="login-title">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span><strong>Pulse</strong><small>Bank</small></span>
+    </div>
+
+    <div class="welcome-panel">
+      <p class="eyebrow">Secure client access</p>
+      <h1 id="login-title">One login.<br />The right financial view.</h1>
+      <p>Choose how you bank and we’ll open the experience designed for your account.</p>
+      <div class="trust-list" aria-label="Platform benefits">
+        <span><i aria-hidden="true">✓</i> Transaction anomaly monitoring</span>
+        <span><i aria-hidden="true">✓</i> Client-specific account insights</span>
+        <span><i aria-hidden="true">✓</i> Human-led review and decisions</span>
+      </div>
+    </div>
+
+    <section class="access-panel" aria-labelledby="access-title">
+      <header><p>Demo access</p><h2 id="access-title">Choose your banking view</h2></header>
+
+      <fieldset>
+        <legend>Choose your client type</legend>
+        <div class="client-options">
+          <button type="button" [attr.aria-pressed]="selectedClient() === 'private'" (click)="selectClient('private')">
+            <span aria-hidden="true">◇</span><strong>Private client</strong><small>Personal accounts and spending insights</small>
+          </button>
+          <button type="button" [attr.aria-pressed]="selectedClient() === 'company'" (click)="selectClient('company')">
+            <span aria-hidden="true">▦</span><strong>Company client</strong><small>Portfolio monitoring and anomaly review</small>
+          </button>
+        </div>
+      </fieldset>
+
+      <button class="submit-button" type="button" (click)="login()">Open {{ selectedClient() === 'company' ? 'company banking' : 'private banking' }} <span aria-hidden="true">→</span></button>
+      <p class="demo-note">No credentials are needed for this demo. Production access will use the bank’s identity provider.</p>
+    </section>
+  </section>
+</main>

@@ -1,0 +1,19 @@
+@let data = review();
+<section class="monthly-overview" aria-labelledby="monthly-anomalies-title">
+  <header>
+    <div><p class="eyebrow">Last month</p><h2 id="monthly-anomalies-title">Noticed anomalies</h2><p>All transactions that stood out between {{ data.alertWindow.startDate }} and {{ data.alertWindow.endDate }}.</p></div>
+    <div class="header-actions"><span class="anomaly-count">{{ data.alertWindow.anomalies.length }}</span><button type="button" (click)="openAlerts.emit()">Open alert review <span aria-hidden="true">→</span></button></div>
+  </header>
+
+  <div class="anomaly-grid">
+    @for (anomaly of data.alertWindow.anomalies; track anomaly.transactionId; let index = $index) {
+      <article [class.primary]="anomaly.transactionId === data.alert.transactionId">
+        <span class="merchant-icon" aria-hidden="true">{{ index + 1 }}</span>
+        <span class="merchant-copy"><strong>{{ anomaly.title }}</strong><small>{{ anomaly.merchant }} · {{ anomaly.date }}</small></span>
+        <span class="price"><strong>{{ anomaly.amount }}</strong><small>Rank #{{ anomaly.rank }} · {{ anomaly.consensus.toFixed(3) }}</small></span>
+      </article>
+    }
+  </div>
+
+  <footer><span><b>{{ data.alertWindow.totalTransactions }}</b> transactions reviewed over {{ data.alertWindow.days }} days.</span><span><b>{{ data.alertWindow.anomalyTransactions }}</b> require attention.</span></footer>
+</section>

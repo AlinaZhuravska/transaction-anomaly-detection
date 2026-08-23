@@ -1,0 +1,147 @@
+<div class="app-window">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" routerLink="/" aria-label="Pulse Bank home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span><strong>Pulse</strong><small>Bank</small></span>
+    </a>
+
+    <nav aria-label="Banking sections">
+      <a class="nav-link active" routerLink="/" aria-current="page"><span aria-hidden="true">⌂</span><em>Overview</em></a>
+      <a class="nav-link" routerLink="/activity"><span aria-hidden="true">↔</span><em>Activity</em></a>
+      <a class="nav-link" routerLink="/pulse/how-it-works"><span aria-hidden="true">◎</span><em>Financial pulse</em></a>
+      <a class="nav-link" routerLink="/accounts"><span aria-hidden="true">◫</span><em>Accounts</em></a>
+      <a class="nav-link" routerLink="/subscriptions"><span aria-hidden="true">◇</span><em>Subscriptions</em></a>
+    </nav>
+
+    @if (dashboard(); as dashboard) {
+      <div class="profile">
+        <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
+        <span><strong>{{ dashboard.user.firstName }}</strong><small>Private client</small></span>
+      </div>
+    }
+  </aside>
+
+  <main [attr.aria-busy]="loading()">
+    @if (dashboard(); as dashboard) {
+      <header class="topbar">
+        <div>
+          <p>Data through 29 December 2025</p>
+          <h1>Good morning, {{ dashboard.user.firstName }} — your 2025 financial overview <span aria-hidden="true">✦</span></h1>
+        </div>
+        <app-logout-button />
+      </header>
+
+      <div class="periods" role="group" aria-label="Dashboard period">
+        <button type="button" [attr.aria-pressed]="period() === 'month'" (click)="selectPeriod('month')">2025</button>
+        <button type="button" [attr.aria-pressed]="period() === '30d'" (click)="selectPeriod('30d')">Last 30 days</button>
+        <button type="button" [attr.aria-pressed]="period() === '90d'" (click)="selectPeriod('90d')">Last 90 days</button>
+      </div>
+
+      <section class="dashboard" aria-label="Financial overview">
+        <article class="cashflow-card">
+          <span class="eyebrow">Net cash flow</span>
+          <strong class="cashflow-value">{{ formatMoney(insights().netCashFlow) }}</strong>
+          <div class="cashflow-stats">
+            <span><small>Money in</small><strong>+ {{ formatMoney(insights().income) }}</strong></span>
+            <span><small>Expenses</small><strong>− {{ formatMoney(insights().expenses) }}</strong></span>
+          </div>
+          <a routerLink="/accounts">View account details <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="pulse-card" aria-labelledby="pulse-title">
+          <header class="card-heading">
+            <div><h2 id="pulse-title">Financial pulse</h2><p>A circular view of how closely expenses match each merchant’s normal pattern.</p></div>
+            <span>{{ insights().standoutCount }} {{ insights().standoutCount === 1 ? 'standout' : 'standouts' }}</span>
+          </header>
+
+          <div class="pulse-layout">
+            <div class="dot-field">
+              <svg viewBox="0 0 520 390" role="img" [attr.aria-label]="'Financial pulse: ' + dashboard.pulse.score + ' percent of activity is within the normal pattern'">
+                <defs>
+                  <radialGradient id="pulse-glow"><stop offset="0" stop-color="#82b4d4" stop-opacity=".18"/><stop offset=".66" stop-color="#8195a8" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                </defs>
+                <circle cx="260" cy="194" r="182" fill="url(#pulse-glow)"/>
+                <circle class="ring" cx="260" cy="194" r="72"/><circle class="ring" cx="260" cy="194" r="126"/><circle class="ring" cx="260" cy="194" r="176"/>
+                <g class="normal-dots" aria-label="Normal expenses">
+                  <circle cx="260" cy="91" r="5"/><circle cx="295" cy="98" r="4"/><circle cx="325" cy="116" r="6"/><circle cx="347" cy="142" r="4"/><circle cx="356" cy="178" r="5"/><circle cx="352" cy="214" r="4"/><circle cx="337" cy="245" r="6"/><circle cx="311" cy="269" r="4"/><circle cx="278" cy="282" r="5"/><circle cx="242" cy="281" r="4"/><circle cx="208" cy="269" r="6"/><circle cx="182" cy="244" r="4"/><circle cx="167" cy="214" r="5"/><circle cx="164" cy="179" r="4"/><circle cx="175" cy="145" r="6"/><circle cx="197" cy="118" r="4"/><circle cx="226" cy="99" r="5"/>
+                  <circle cx="260" cy="126" r="4"/><circle cx="292" cy="135" r="5"/><circle cx="317" cy="158" r="4"/><circle cx="325" cy="192" r="6"/><circle cx="314" cy="224" r="4"/><circle cx="289" cy="250" r="5"/><circle cx="258" cy="259" r="4"/><circle cx="225" cy="249" r="6"/><circle cx="201" cy="225" r="4"/><circle cx="194" cy="192" r="5"/><circle cx="204" cy="158" r="4"/><circle cx="229" cy="136" r="6"/>
+                  <circle cx="260" cy="153" r="4"/><circle cx="286" cy="166" r="5"/><circle cx="292" cy="197" r="4"/><circle cx="278" cy="224" r="6"/><circle cx="247" cy="230" r="4"/><circle cx="221" cy="211" r="5"/><circle cx="222" cy="179" r="4"/><circle cx="238" cy="158" r="5"/>
+                </g>
+                <g class="unusual-dots" aria-label="Unusual expenses">
+                  <circle class="halo" cx="387" cy="105" r="22"/><circle cx="387" cy="105" r="8"/><circle class="halo" cx="113" cy="238" r="20"/><circle cx="113" cy="238" r="7"/><circle class="halo" cx="365" cy="291" r="17"/><circle cx="365" cy="291" r="6"/>
+                </g>
+                @if (dashboard.pulse.distribution.high > 0) {
+                  <g class="high-dots" aria-label="High anomalies">
+                    <circle class="high-halo" cx="409" cy="251" r="36"/><circle class="high-ring" cx="409" cy="251" r="22"/><circle cx="409" cy="251" r="10"/>
+                    <circle class="high-halo" cx="116" cy="127" r="31"/><circle class="high-ring" cx="116" cy="127" r="19"/><circle cx="116" cy="127" r="9"/>
+                  </g>
+                }
+                <circle class="pulse-centre" cx="260" cy="194" r="58"/>
+                <text x="260" y="190" class="pulse-score" text-anchor="middle">{{ dashboard.pulse.score }}%</text>
+                <text x="260" y="210" class="pulse-label" text-anchor="middle">NORMAL PATTERN</text>
+              </svg>
+              <div class="legend" aria-label="Pulse legend"><span><i></i>Normal</span><span><i></i>Unusual</span><span><i></i>High anomaly</span></div>
+            </div>
+
+            <aside class="trend-panel" aria-label="Patterns and trends">
+              <div class="trend-heading"><span>Patterns & trends</span><strong>{{ insights().normalCount }} normal</strong></div>
+              @for (trend of insights().trends; track trend.label) {
+                <div class="trend" [attr.data-tone]="trend.tone">
+                  <span class="trend-icon" aria-hidden="true">{{ trend.icon }}</span>
+                  <span><strong>{{ trend.label }}</strong><small>{{ trend.detail }}</small></span>
+                  <b>{{ trend.value }}</b>
+                </div>
+              }
+            </aside>
+          </div>
+
+          <section class="spending-areas" aria-labelledby="spending-title">
+            <div class="area-heading"><div><h3 id="spending-title">Where spending is concentrated</h3><p>Transactions grouped into practical spending areas.</p></div><strong>{{ formatMoney(insights().expenses) }}</strong></div>
+            <div class="area-bar" aria-label="Share of expenses by area">
+              @for (area of insights().spendingAreas; track area.key) { <span [attr.data-area]="area.key" [style.width.%]="area.percentage"></span> }
+            </div>
+            <div class="area-list">
+              @for (area of insights().spendingAreas; track area.key) {
+                <div class="area"><i [attr.data-area]="area.key"></i><span>{{ area.label }}</span><strong>{{ formatMoney(area.amount) }} · {{ area.percentage }}%</strong></div>
+              }
+            </div>
+          </section>
+
+          <footer class="pulse-footer">
+            <span><b>{{ dashboard.pulse.score }}% within pattern.</b> Standout expenses are placed at the edge so they are easy to spot.</span>
+            <a routerLink="/pulse/how-it-works">How it works <span aria-hidden="true">→</span></a>
+          </footer>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="anomalies" aria-labelledby="anomalies-title">
+          <header class="section-heading"><div><h2 id="anomalies-title">Noticed anomalies</h2><p>Transactions that differ most from your normal pattern.</p></div><span class="anomaly-count">{{ attentionItems().length }}</span></header>
+          <div class="transaction-list">
+            @for (item of attentionItems(); track item.id) {
+              <a class="attention-item" [attr.data-level]="item.level" [routerLink]="['/activity', item.id]" [attr.aria-label]="'Review ' + item.merchant + ', ' + item.amount">
+                <span class="merchant-icon" aria-hidden="true">{{ item.merchant.charAt(0) }}</span>
+                <span class="merchant-copy"><strong>{{ item.merchant }}</strong><small>{{ item.day }}, {{ item.time }} · {{ item.category }}</small></span>
+                <span class="price"><strong>{{ item.amount }}</strong><small>{{ item.reason }} · {{ item.score }}%</small></span>
+              </a>
+            } @empty {
+              <div class="empty-state"><span aria-hidden="true">✓</span><p><strong>No anomalies need review.</strong><small>Your recent transactions match your usual pattern.</small></p></div>
+            }
+          </div>
+        </article>
+
+        <article class="result" aria-labelledby="result-title">
+          <header class="section-heading"><div><h2 id="result-title">Cash-flow result</h2><p>{{ insights().dataLabel }}</p></div></header>
+          <div class="result-status"><span aria-hidden="true">✓</span><p><strong>Income covered expenses</strong><small>Positive result for the selected period.</small></p></div>
+          <div class="projection"><p><span>Expenses as share of income</span><strong>{{ insights().expenseShare }}%</strong></p><div><i [style.width.%]="insights().expenseShare"></i></div></div>
+          <div class="buffer"><small>Net cash flow</small><strong>{{ formatMoney(insights().netCashFlow) }}</strong></div>
+          <a class="explain-link" routerLink="/activity">Explain my activity <span aria-hidden="true">→</span></a>
+        </article>
+      </section>
+    } @else if (error(); as message) {
+      <section class="state-card" role="alert"><span aria-hidden="true">!</span><div><h1>Overview unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+    } @else {
+      <section class="state-card" aria-live="polite"><span class="loader" aria-hidden="true"></span><div><h1>Loading your account story…</h1><p>Checking your transactions for patterns and standouts.</p></div></section>
+    }
+  </main>
+</div>

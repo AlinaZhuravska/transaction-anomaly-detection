@@ -1,0 +1,107 @@
+<main class="explainer-shell" [attr.aria-busy]="loading()">
+  <header class="topbar">
+    <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
+    <app-logout-button />
+  </header>
+
+  @if (dashboard(); as dashboard) {
+
+  <section class="hero" aria-labelledby="explainer-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span aria-hidden="true">✦</span> Financial Pulse</p>
+      <h1 id="explainer-title">Your spending patterns,<br />made easier to understand.</h1>
+      <p>Financial Pulse compares new transactions with your normal account activity and highlights meaningful differences—so you can focus on what matters.</p>
+    </div>
+    <div class="score-card" [attr.aria-label]="'Your current Financial Pulse is ' + dashboard.pulse.score + ' percent normal'">
+      <div class="score-ring"><span><strong>{{ dashboard.pulse.score }}%</strong><small>{{ dashboard.pulse.status }}</small></span></div>
+      <div><small>Your current pulse</small><strong>Looks healthy</strong><p><i aria-hidden="true"></i> Updated at {{ formatTime(dashboard.pulse.updatedAt) }}</p></div>
+    </div>
+  </section>
+
+  <section class="score-explanation" aria-labelledby="score-title">
+    <div>
+      <p class="eyebrow">What {{ dashboard.pulse.score }}% means</p>
+      <h2 id="score-title">Most activity matches your routine.</h2>
+      <p>{{ dashboard.pulse.distribution.normal }}% of your recent transaction signals look similar to patterns we’ve already seen. The remaining signals are not automatically fraudulent—they are simply worth reviewing.</p>
+    </div>
+    <div class="distribution" [attr.aria-label]="'Activity distribution: ' + dashboard.pulse.distribution.normal + ' percent normal, ' + dashboard.pulse.distribution.unusual + ' percent unusual, ' + dashboard.pulse.distribution.high + ' percent high attention'">
+      <div class="bar"><i class="normal"></i><i class="unusual"></i><i class="high"></i></div>
+      <ul class="legend">
+        <li><i class="normal-dot"></i><strong>{{ dashboard.pulse.distribution.normal }}%</strong><small>Normal</small></li>
+        <li><i class="unusual-dot"></i><strong>{{ dashboard.pulse.distribution.unusual }}%</strong><small>Unusual</small></li>
+        <li><i class="high-dot"></i><strong>{{ dashboard.pulse.distribution.high }}%</strong><small>High attention</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="signals-section" aria-labelledby="signals-title">
+    <div class="section-heading"><p class="eyebrow">What we compare</p><h2 id="signals-title">Four signals shape each explanation.</h2><p>Each transaction is considered in context. One unusual signal can stand out even when the others look familiar.</p></div>
+    <ul class="signal-grid">
+      @for (signalItem of signals; track signalItem.id) {
+        <li>
+          <span class="signal-icon" [attr.data-icon]="signalItem.id" aria-hidden="true">
+            @switch (signalItem.id) {
+              @case ('amount') { <svg viewBox="0 0 24 24"><path d="m4 18 6-6 4 4 6-9m-5 0h5v5" /></svg> }
+              @case ('merchant') { <svg viewBox="0 0 24 24"><path d="M4 9h16l-1-5H5L4 9Zm1 0v11h14V9M8 20v-6h8v6" /></svg> }
+              @case ('location') { <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg> }
+              @case ('time') { <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></svg> }
+            }
+          </span>
+          <span class="number">0{{ $index + 1 }}</span>
+          <h3>{{ signalItem.title }}</h3>
+          <p>{{ signalItem.description }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="process-section" aria-labelledby="process-title">
+    <div class="section-heading"><p class="eyebrow">From payment to insight</p><h2 id="process-title">How it works in four simple steps.</h2></div>
+    <ol class="process-list">
+      <li><span>1</span><div><strong>A transaction arrives</strong><p>New account activity is securely received and categorized.</p></div></li>
+      <li><span>2</span><div><strong>Patterns are compared</strong><p>Amount, merchant, location, and time are compared with your history.</p></div></li>
+      <li><span>3</span><div><strong>Differences are explained</strong><p>Meaningful changes are summarized in plain language.</p></div></li>
+      <li><span>4</span><div><strong>You stay in control</strong><p>You review highlighted activity and tell us whether it was you.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="levels-section" aria-labelledby="levels-title">
+    <div class="section-heading"><p class="eyebrow">When something stands out</p><h2 id="levels-title">Not every difference has the same importance.</h2></div>
+    <ul class="level-list">
+      <li class="level normal-level"><span class="level-mark">✓</span><div><strong>Normal activity</strong><p>Fits closely with your usual spending patterns.</p></div><small>No action needed</small></li>
+      <li class="level unusual-level"><span class="level-mark">!</span><div><strong>Unusual activity</strong><p>One or more details differ from your routine.</p></div><small>Worth a quick look</small></li>
+      <li class="level high-level"><span class="level-mark">!</span><div><strong>High attention</strong><p>The transaction is significantly different from your normal activity.</p></div><small>Review recommended</small></li>
+    </ul>
+  </section>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <span class="feedback-icon" aria-hidden="true">✦</span>
+    <div><p class="eyebrow">Your feedback matters</p><h2 id="feedback-title">The pulse gets more personal over time.</h2><p>When you confirm or flag a transaction, Financial Pulse uses that feedback to make future explanations more relevant to your activity.</p></div>
+    <a routerLink="/activity">Review today’s activity <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="questions" aria-labelledby="questions-title">
+    <div class="section-heading"><p class="eyebrow">Common questions</p><h2 id="questions-title">A little more detail.</h2></div>
+    <ul class="question-list">
+      <li [class.open]="openQuestion() === 'score'">
+        <button type="button" [attr.aria-expanded]="openQuestion() === 'score'" (click)="toggleQuestion('score')"><span>Does a lower pulse score mean fraud?</span><i aria-hidden="true">⌄</i></button>
+        @if (openQuestion() === 'score') { <p>No. It means more activity differs from your recent patterns. You should review highlighted transactions, but an unusual transaction can still be completely legitimate.</p> }
+      </li>
+      <li [class.open]="openQuestion() === 'data'">
+        <button type="button" [attr.aria-expanded]="openQuestion() === 'data'" (click)="toggleQuestion('data')"><span>What information is used?</span><i aria-hidden="true">⌄</i></button>
+        @if (openQuestion() === 'data') { <p>Financial Pulse uses transaction information already available in your Pulse Bank account, such as amount, merchant category, location, and time.</p> }
+      </li>
+      <li [class.open]="openQuestion() === 'control'">
+        <button type="button" [attr.aria-expanded]="openQuestion() === 'control'" (click)="toggleQuestion('control')"><span>Can Financial Pulse block a payment?</span><i aria-hidden="true">⌄</i></button>
+        @if (openQuestion() === 'control') { <p>This explanation view does not block payments. Security actions are only shown when you report activity you do not recognize.</p> }
+      </li>
+    </ul>
+  </section>
+
+  <footer><p>Your pulse is an informational account-safety signal, not financial advice.</p><a routerLink="/">Back to overview</a></footer>
+  } @else if (error(); as message) {
+    <section class="feedback-card" role="alert"><div><h1>Financial Pulse unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="feedback-card" aria-live="polite"><div><h1>Loading your Financial Pulse…</h1></div></section>
+  }
+</main>

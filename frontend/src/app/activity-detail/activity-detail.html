@@ -1,0 +1,80 @@
+<main class="detail-shell" [attr.aria-busy]="loading() || decisionPending()">
+  @if (transaction(); as transaction) {
+  <header class="detail-nav">
+    <a routerLink="/" class="back-link"><span aria-hidden="true">‹</span> Back to overview</a>
+    <app-logout-button />
+  </header>
+
+  <section class="transaction-hero" aria-labelledby="transaction-title">
+    <div class="merchant-logo" [attr.data-icon]="transaction.icon" aria-hidden="true">
+      @switch (transaction.icon) {
+        @case ('bag') { <svg viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.3 4 272.1c0 26 4.7 52.9 14.1 80.7 12.6 36.7 58 126.7 105.4 125.2 24.8-.6 42.3-17.6 74.6-17.6 31.4 0 47.6 17.6 75.3 17.6 47.8-.7 88.9-82.5 100.9-119.3-64.1-30.2-60.7-88-55.6-90Zm-57.9-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3Z" /></svg> }
+        @case ('car') { <svg viewBox="0 0 100 100"><path d="M18 62 12 52l9-30h58l9 30-6 10M18 62h64v21H70V72H30v11H18V62Zm11-18h13m16 0h13M26 52h48" /></svg> }
+        @case ('music') { <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" /><path d="M29 39c15-5 34-3 47 5M31 53c13-4 29-2 41 5M34 67c10-2 22 0 31 5" /></svg> }
+      }
+    </div>
+    <div class="merchant-title">
+      <h1 id="transaction-title">{{ transaction.merchant }}</h1>
+      <span class="category">
+        @switch (transaction.icon) {
+          @case ('bag') { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 13H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" /></svg> }
+          @case ('car') { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16-1-2 2-7h12l2 7-1 2M5 16h14v4h-2v-2H7v2H5v-4Zm2-3h2m6 0h2" /></svg> }
+          @case ('music') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 10c3-1 6 0 8 1M8.5 13c2.5-.5 5 .2 7 1.3M9 16c2-.2 4 .3 5.5 1.2" /></svg> }
+        }
+        {{ transaction.category }}
+      </span>
+    </div>
+    <div class="transaction-summary">
+      <strong>− {{ transaction.amount }}</strong>
+      <p>{{ transaction.day }}&nbsp; · &nbsp;{{ transaction.date }}&nbsp; · &nbsp;{{ transaction.time }}</p>
+      <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>{{ transaction.location }}</p>
+    </div>
+  </section>
+
+  <section class="anomaly-card" [attr.data-level]="transaction.level" [attr.aria-label]="transaction.anomalyLabel + ' score ' + transaction.score + ' out of 100'">
+    <div class="anomaly-copy"><span class="pattern-label">Pattern shift</span><p>{{ transaction.anomalyLabel }}</p><strong>{{ transaction.score }}<span>/100</span></strong><h2>{{ transaction.anomalyDescription }}</h2></div>
+  </section>
+
+  <section class="analysis" aria-labelledby="analysis-title">
+    <div class="analysis-heading"><h2 id="analysis-title">Why did this stand out?</h2><p>We compare this transaction with your typical behavior.</p></div>
+    <div class="factor-list">
+      @for (factor of transaction.factors; track factor.id) {
+        <article class="factor" [attr.data-tone]="factor.tone" [class.expanded]="expandedFactor() === factor.id">
+          <button type="button" [attr.aria-expanded]="expandedFactor() === factor.id" (click)="toggleFactor(factor.id)">
+            <span class="factor-icon" [attr.data-icon]="factor.id" aria-hidden="true">
+              @switch (factor.id) {
+                @case ('amount') { <svg viewBox="0 0 24 24"><path d="m4 18 6-6 4 4 6-9m-5 0h5v5" /></svg> }
+                @case ('merchant') { <svg viewBox="0 0 24 24"><path d="M4 9h16l-1-5H5L4 9Zm1 0v11h14V9M8 20v-6h8v6" /><path d="M4 9c0 2 3 3 4 0 0 2 3 3 4 0 0 2 3 3 4 0 0 2 3 3 4 0" /></svg> }
+                @case ('location') { <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg> }
+                @case ('time') { <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></svg> }
+              }
+            </span>
+            <span class="factor-copy"><strong>{{ factor.label }}</strong><small>{{ factor.description }}</small></span>
+            <span class="factor-result"><i aria-hidden="true">{{ factor.tone === 'safe' ? '✓' : '' }}</i>{{ factor.result }}</span>
+            <span class="chevron" aria-hidden="true">⌄</span>
+          </button>
+          @if (expandedFactor() === factor.id) { <p class="factor-detail">{{ factor.detail }}</p> }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="confirmation" aria-labelledby="confirmation-title">
+    <h2 id="confirmation-title">Was this you?</h2>
+    <div class="confirmation-actions">
+      <button class="confirm" type="button" [disabled]="decisionPending()" (click)="submitDecision('recognized')"><span aria-hidden="true">✓</span>Yes, it was me</button>
+      <button class="deny" type="button" [disabled]="decisionPending()" (click)="submitDecision('unrecognized')"><span aria-hidden="true">×</span>I don’t recognise this</button>
+    </div>
+    @if (error(); as message) { <p role="alert">{{ message }}</p> }
+  </section>
+
+  <footer class="detail-footer">
+    <p><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Your feedback helps us protect your account.</p>
+    <a href="#analysis">See detailed analysis <span aria-hidden="true">›</span></a>
+  </footer>
+  } @else if (error(); as message) {
+    <section class="analysis" role="alert"><div class="analysis-heading"><h1>Transaction unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="analysis" aria-live="polite"><div class="analysis-heading"><h1>Loading transaction…</h1></div></section>
+  }
+</main>

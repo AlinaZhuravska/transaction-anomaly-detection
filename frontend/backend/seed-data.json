@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-08-22T14:32:00+02:00",
+  "user": {
+    "id": "usr_mira_001",
+    "firstName": "Mira",
+    "timezone": "Europe/Zurich",
+    "locale": "en-CH"
+  },
+  "dashboard": {
+    "totalBalance": { "currency": "CHF", "valueMinor": 842050 },
+    "pulseByPeriod": {
+      "month": { "score": 94, "status": "normal", "updatedAt": "2026-08-22T14:32:00+02:00", "distribution": { "normal": 94, "unusual": 4, "high": 2 } },
+      "30d": { "score": 93, "status": "normal", "updatedAt": "2026-08-22T14:32:00+02:00", "distribution": { "normal": 93, "unusual": 5, "high": 2 } },
+      "90d": { "score": 91, "status": "normal", "updatedAt": "2026-08-22T14:32:00+02:00", "distribution": { "normal": 91, "unusual": 7, "high": 2 } }
+    },
+    "attentionTransactionIds": ["txn_apple_001", "txn_uber_001", "txn_spotify_001"]
+  },
+  "accounts": [
+    {
+      "id": "acc_everyday_4821",
+      "name": "Everyday account",
+      "type": "current",
+      "maskedIban": "CH93 ···· 4821",
+      "primaryCurrency": "CHF",
+      "currentBalance": { "currency": "CHF", "valueMinor": 592050 },
+      "availableBalance": { "currency": "CHF", "valueMinor": 592050 },
+      "description": "Main spending account"
+    },
+    {
+      "id": "acc_savings_1904",
+      "name": "Savings goal",
+      "type": "savings",
+      "maskedIban": "CH62 ···· 1904",
+      "primaryCurrency": "CHF",
+      "currentBalance": { "currency": "CHF", "valueMinor": 215000 },
+      "availableBalance": { "currency": "CHF", "valueMinor": 215000 },
+      "description": "Savings account",
+      "interestRatePercent": 1.25
+    },
+    {
+      "id": "acc_travel_7740",
+      "name": "Travel wallet",
+      "type": "multi_currency",
+      "maskedIban": "CH28 ···· 7740",
+      "primaryCurrency": "CHF",
+      "currentBalance": { "currency": "CHF", "valueMinor": 35000 },
+      "availableBalance": { "currency": "CHF", "valueMinor": 35000 },
+      "description": "Multi-currency travel account",
+      "supportedCurrencies": ["CHF", "EUR"]
+    }
+  ],
+  "cashFlows": [
+    {
+      "accountId": "acc_everyday_4821",
+      "period": "2026-08",
+      "income": { "currency": "CHF", "valueMinor": 685000 },
+      "spending": { "currency": "CHF", "valueMinor": 490985 },
+      "retained": { "currency": "CHF", "valueMinor": 194015 },
+      "retainedPercentage": 28
+    }
+  ],
+  "transactions": [
+    {
+      "id": "txn_apple_001",
+      "accountId": "acc_everyday_4821",
+      "merchantName": "Apple Store",
+      "category": "Electronics",
+      "iconKey": "bag",
+      "amount": { "currency": "CHF", "valueMinor": 148000 },
+      "direction": "debit",
+      "bookedAt": "2026-08-22T14:32:00+02:00",
+      "status": "completed",
+      "location": { "city": "Zürich", "countryCode": "CH", "channel": "physical" },
+      "attention": { "score": 87, "level": "high", "reason": "Unusually high amount" },
+      "anomaly": {
+        "score": 87,
+        "level": "high",
+        "label": "High anomaly",
+        "explanation": "This transaction is very different from your normal spending pattern.",
+        "factors": [
+          { "type": "amount", "result": "6.1× higher", "description": "6.1× higher than your usual electronics purchases", "detail": "Your typical electronics purchase is around CHF 243.", "unusual": true },
+          { "type": "merchant", "result": "Familiar", "description": "You have purchased here before", "detail": "Three verified Apple Store purchases were detected in the last year.", "unusual": false },
+          { "type": "location", "result": "Normal", "description": "Location is consistent with your normal activity", "detail": "Zürich matches your usual card activity area.", "unusual": false },
+          { "type": "time", "result": "Normal", "description": "Transaction time is normal for you", "detail": "Afternoon purchases are common in your activity history.", "unusual": false }
+        ]
+      },
+      "userDecision": "pending"
+    },
+    {
+      "id": "txn_uber_001",
+      "accountId": "acc_everyday_4821",
+      "merchantName": "Uber",
+      "category": "Transport",
+      "iconKey": "car",
+      "amount": { "currency": "CHF", "valueMinor": 5840 },
+      "direction": "debit",
+      "bookedAt": "2026-08-22T11:05:00+02:00",
+      "status": "completed",
+      "location": { "city": "Winterthur", "countryCode": "CH", "channel": "physical" },
+      "attention": { "score": 62, "level": "unusual", "reason": "Unusual location" },
+      "anomaly": {
+        "score": 62,
+        "level": "unusual",
+        "label": "Unusual activity",
+        "explanation": "The location differs from where you usually book rides.",
+        "factors": [
+          { "type": "amount", "result": "Normal", "description": "Similar to your usual transport spending", "detail": "Your average ride payment is CHF 52.10.", "unusual": false },
+          { "type": "merchant", "result": "Familiar", "description": "You use this merchant regularly", "detail": "Eighteen verified Uber payments were detected in the last six months.", "unusual": false },
+          { "type": "location", "result": "28 km away", "description": "Booking started outside your usual area", "detail": "Most rides begin within 8 km of central Zürich.", "unusual": true },
+          { "type": "time", "result": "Normal", "description": "Transaction time is normal for you", "detail": "Late-morning rides match your usual activity.", "unusual": false }
+        ]
+      },
+      "userDecision": "pending"
+    },
+    {
+      "id": "txn_spotify_001",
+      "accountId": "acc_everyday_4821",
+      "merchantName": "Spotify",
+      "category": "Subscriptions",
+      "iconKey": "music",
+      "amount": { "currency": "CHF", "valueMinor": 990 },
+      "direction": "debit",
+      "bookedAt": "2026-08-21T08:15:00+02:00",
+      "status": "completed",
+      "location": { "channel": "online" },
+      "attention": { "score": 51, "level": "unusual", "reason": "Subscription changed" },
+      "anomaly": {
+        "score": 51,
+        "level": "unusual",
+        "label": "Unusual activity",
+        "explanation": "This recurring payment changed from its usual amount.",
+        "factors": [
+          { "type": "amount", "result": "25% higher", "description": "CHF 2.00 higher than your previous payment", "detail": "Your previous monthly Spotify payment was CHF 7.90.", "unusual": true },
+          { "type": "merchant", "result": "Familiar", "description": "This is a recurring subscription", "detail": "Monthly Spotify payments were detected for more than a year.", "unusual": false },
+          { "type": "location", "result": "Normal", "description": "Processed as an online payment", "detail": "This matches the payment channel used for prior renewals.", "unusual": false },
+          { "type": "time", "result": "Normal", "description": "Renewal date matches your billing cycle", "detail": "The subscription renews around the 20th of each month.", "unusual": false }
+        ]
+      },
+      "userDecision": "pending"
+    },
+    {
+      "id": "txn_salary_001",
+      "accountId": "acc_everyday_4821",
+      "merchantName": "Salary",
+      "category": "Income",
+      "iconKey": "transfer",
+      "amount": { "currency": "CHF", "valueMinor": 685000 },
+      "direction": "credit",
+      "bookedAt": "2026-08-22T08:00:00+02:00",
+      "status": "completed"
+    }
+  ],
+  "dailyActivitySummary": {
+    "date": "2026-08-22",
+    "userId": "usr_mira_001",
+    "headline": "A mostly familiar day, with one larger purchase.",
+    "narrative": "Your Apple Store payment accounts for most of today's spending. Your Uber ride began outside your usual area, while Spotify renewed at a slightly higher price. Everything else matches your normal pattern.",
+    "reviewedSpending": { "currency": "CHF", "valueMinor": 154830 },
+    "highlightedTransactionIds": ["txn_apple_001", "txn_uber_001", "txn_spotify_001"],
+    "topCategory": { "name": "Electronics", "amount": { "currency": "CHF", "valueMinor": 148000 } },
+    "insight": {
+      "type": "subscription_price_change",
+      "title": "Your recurring payments are changing.",
+      "description": "Spotify is the first subscription price increase detected this month.",
+      "subscriptionId": "sub_spotify_001"
+    }
+  },
+  "subscriptions": [
+    { "id": "sub_spotify_001", "merchantName": "Spotify", "planName": "Individual plan", "iconKey": "spotify", "currentAmount": { "currency": "CHF", "valueMinor": 990 }, "previousAmount": { "currency": "CHF", "valueMinor": 790 }, "billingCycle": "monthly", "nextRenewalAt": "2026-09-20", "status": "changed", "paymentAccountId": "acc_everyday_4821", "detectedPriceChangePercentage": 25, "detectedPaymentCountLast12Months": 12 },
+    { "id": "sub_netflix_001", "merchantName": "Netflix", "planName": "Standard plan", "iconKey": "netflix", "currentAmount": { "currency": "CHF", "valueMinor": 1890 }, "billingCycle": "monthly", "nextRenewalAt": "2026-08-28", "status": "upcoming", "paymentAccountId": "acc_everyday_4821", "detectedPaymentCountLast12Months": 12 },
+    { "id": "sub_adobe_001", "merchantName": "Adobe Creative Cloud", "planName": "Photography plan", "iconKey": "adobe", "currentAmount": { "currency": "CHF", "valueMinor": 2000 }, "billingCycle": "monthly", "nextRenewalAt": "2026-09-04", "status": "active", "paymentAccountId": "acc_everyday_4821", "detectedPaymentCountLast12Months": 12 },
+    { "id": "sub_icloud_001", "merchantName": "iCloud+", "planName": "200 GB storage", "iconKey": "icloud", "currentAmount": { "currency": "CHF", "valueMinor": 290 }, "billingCycle": "monthly", "nextRenewalAt": "2026-09-12", "status": "active", "paymentAccountId": "acc_everyday_4821", "detectedPaymentCountLast12Months": 12 }
+  ],
+  "subscriptionRecommendations": [
+    {
+      "id": "rec_spotify_001",
+      "subscriptionId": "sub_spotify_001",
+      "generatedAt": "2026-08-22T14:32:00+02:00",
+      "source": "transaction_history",
+      "confidencePercentage": 86,
+      "reason": "The recurring monthly charge increased from CHF 7.90 to CHF 9.90.",
+      "evidence": [
+        { "label": "Previous charge", "value": "CHF 7.90", "detail": "Detected in the previous monthly payment" },
+        { "label": "Payments detected", "value": "12 months", "detail": "CHF 96.80 paid in the last 12 payments" },
+        { "label": "Price change", "value": "+25%", "detail": "The monthly charge is now CHF 9.90" }
+      ],
+      "options": [
+        { "type": "cancel", "label": "Cancel Spotify", "monthlySaving": { "currency": "CHF", "valueMinor": 990 }, "yearlySaving": { "currency": "CHF", "valueMinor": 11880 }, "projectedMonthlySubscriptionTotal": { "currency": "CHF", "valueMinor": 4180 } },
+        { "type": "pause", "label": "Pause for 3 months", "monthlySaving": { "currency": "CHF", "valueMinor": 990 }, "yearlySaving": { "currency": "CHF", "valueMinor": 2970 }, "projectedMonthlySubscriptionTotal": { "currency": "CHF", "valueMinor": 4180 } },
+        { "type": "keep", "label": "Keep my plan", "monthlySaving": { "currency": "CHF", "valueMinor": 0 }, "yearlySaving": { "currency": "CHF", "valueMinor": 0 }, "projectedMonthlySubscriptionTotal": { "currency": "CHF", "valueMinor": 5170 } }
+      ]
+    }
+  ]
+}

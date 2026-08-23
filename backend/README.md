@@ -3,6 +3,8 @@
 FastAPI backend for a Swiss SME liquidity demo. It reads PostFinance-style CSV
 transactions, normalizes multiple accounts, detects recurring cash flows, builds
 a 30/60/90-day forecast and returns at most three evidence-based Decision Cards.
+It also exposes the internal transaction anomaly API consumed by the Java
+banking backend.
 
 The MVP uses transparent statistical rules instead of a trained black-box model:
 
@@ -26,6 +28,13 @@ uvicorn app.main:app --reload
 
 Open `http://localhost:8000/docs` for the interactive API documentation.
 
+Alternatively run the Python service with Docker from the repository root:
+
+```bash
+docker build -t pulse-bank-ml backend
+docker run --rm -p 8000:8000 pulse-bank-ml
+```
+
 ## Data
 
 The included `data/sample_transactions.csv` uses these headers:
@@ -48,6 +57,7 @@ Alternatively upload one or more CSV files to `POST /api/v1/transactions/import`
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | Health check |
+| `POST` | `/predict` | Score one transaction and return explainable anomaly factors |
 | `GET` | `/api/v1/dashboard` | Default 90-day dashboard payload |
 | `POST` | `/api/v1/analysis` | Recalculate horizon, balance and buffer |
 | `POST` | `/api/v1/scenarios/simulate` | Compare original and what-if forecasts |
@@ -61,6 +71,34 @@ curl -X POST http://localhost:8000/api/v1/analysis \
   -d '{"as_of_date":"2026-08-21","horizon_days":90,"current_balance":46800,"liquidity_buffer":15000}'
 ```
 
+Example transaction prediction:
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "transactionId":"apple-store",
+    "accountId":"everyday",
+    "amountMinor":148000,
+    "currency":"CHF",
+    "merchantName":"Apple Store",
+    "category":"Electronics",
+    "bookedAt":"2026-08-22T14:32:00+02:00",
+    "location":{"city":"Zürich","countryCode":"CH","channel":"physical"},
+    "context":{
+      "typicalAmountMinor":24300,
+      "verifiedMerchantCount":3,
+      "locationDistanceKm":0,
+      "usualLocationRadiusKm":8
+    }
+  }'
+```
+
+The reference predictor lives in `app/services/anomaly.py`. Replace its scoring
+implementation with a trained model while retaining the request and response
+models in `app/prediction_models.py`; the Java and Angular contracts then remain
+unchanged.
+
 ## Tests
 
 ```bash
@@ -68,3 +106,8 @@ cd backend
 pytest
 ```
 
+Run only the anomaly endpoint tests with:
+
+```bash
+pytest tests/test_prediction.py
+```

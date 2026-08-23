@@ -1,0 +1,72 @@
+<main class="security-shell" [attr.aria-busy]="loading()">
+  @if (transaction(); as transaction) {
+  <header>
+    <a class="brand" routerLink="/" aria-label="Pulse Bank overview">
+      <span class="pulse-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span><strong>Pulse</strong><small>Bank</small></span>
+    </a>
+    <app-logout-button />
+    <a class="close-link" routerLink="/" aria-label="Close and return to overview">×</a>
+  </header>
+
+  <section class="security-hero" aria-labelledby="security-title">
+    <p class="eyebrow">Protection activated</p>
+    <h1 id="security-title">Your account is secure.</h1>
+    <p class="intro">Thanks for letting us know. We’ve taken immediate steps to protect your card and review this transaction.</p>
+    <span class="status"><i aria-hidden="true"></i>Card ending {{ cardEnding() }} temporarily frozen</span>
+  </section>
+
+  <section class="flagged-card" aria-label="Unrecognized transaction">
+    <span class="merchant-logo" [attr.data-icon]="transaction.icon" aria-hidden="true">
+      @switch (transaction.icon) {
+        @case ('bag') { <svg viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.3 4 272.1c0 26 4.7 52.9 14.1 80.7 12.6 36.7 58 126.7 105.4 125.2 24.8-.6 42.3-17.6 74.6-17.6 31.4 0 47.6 17.6 75.3 17.6 47.8-.7 88.9-82.5 100.9-119.3-64.1-30.2-60.7-88-55.6-90Zm-57.9-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3Z" /></svg> }
+        @case ('car') { <svg viewBox="0 0 100 100"><path d="M18 62 12 52l9-30h58l9 30-6 10M18 62h64v21H70V72H30v11H18V62Zm11-18h13m16 0h13M26 52h48" /></svg> }
+        @case ('music') { <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" /><path d="M29 39c15-5 34-3 47 5M31 53c13-4 29-2 41 5M34 67c10-2 22 0 31 5" /></svg> }
+      }
+    </span>
+    <div class="transaction-copy"><span>Flagged transaction</span><strong>{{ transaction.merchant }}</strong><small>{{ transaction.category }}&nbsp; · &nbsp;{{ transaction.day }}, {{ transaction.time }}</small></div>
+    <div class="transaction-amount"><strong>− {{ transaction.amount }}</strong><span><i aria-hidden="true">!</i>Under review</span></div>
+  </section>
+
+  <section class="protection" aria-labelledby="protection-title">
+    <div class="section-title"><span></span><h2 id="protection-title">What we’ve done</h2><span></span></div>
+    <div class="protection-list">
+      <article>
+        <span class="step-number">1</span>
+        <span class="step-icon pink" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" /><path d="M4 10h16M9 15h2M17 3v4" /></svg></span>
+        <div><h3>Your card is frozen</h3><p>No new card payments can be made while we investigate.</p></div>
+        <span class="done" aria-label="Completed">✓</span>
+      </article>
+      <article>
+        <span class="step-number">2</span>
+        <span class="step-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0M18 6l2 2 3-4" /></svg></span>
+        <div><h3>Our security team is reviewing it</h3><p>We’ll check the merchant, location, and payment details.</p></div>
+        <span class="progress">In progress</span>
+      </article>
+      <article>
+        <span class="step-number">3</span>
+        <span class="step-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5V4Z" /><path d="M8 8h8m-8 4h8m-8 4h5" /></svg></span>
+        <div><h3>We’ll update you shortly</h3><p>Expect an in-app notification with the result and next steps.</p></div>
+        <span class="waiting">Pending</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="support-card" aria-labelledby="support-title">
+    <span class="support-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H4v-6Zm13 0h3v6h-3v-6ZM17 20c-1 2-3 2-5 2" /></svg></span>
+    <div><h2 id="support-title">Need immediate help?</h2><p>Our fraud support team is available 24/7.</p></div>
+    <button type="button">Contact support</button>
+  </section>
+
+  <div class="actions">
+    <button class="primary-action" type="button" routerLink="/">Return to overview <span aria-hidden="true">→</span></button>
+    <button class="secondary-action" type="button" [routerLink]="['/activity', transaction.id]">Back to transaction</button>
+  </div>
+
+  <p class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>You won’t be charged while an unauthorized transaction is under review.</p>
+  } @else if (error(); as message) {
+    <section class="security-hero" role="alert"><h1>Protection details unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></section>
+  } @else {
+    <section class="security-hero" aria-live="polite"><h1>Loading protection details…</h1></section>
+  }
+</main>

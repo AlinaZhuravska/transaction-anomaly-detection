@@ -1,0 +1,131 @@
+<main class="company-shell">
+  @if (review(); as review) {
+    <div class="company-container">
+      <header class="company-header">
+        <button class="brand" type="button" (click)="navigate('overview')" aria-label="Pulse Business home"><span>Pulse</span><strong>Business</strong></button>
+        <nav aria-label="Company banking navigation">
+          <button type="button" [class.active]="view() === 'overview'" [attr.aria-current]="view() === 'overview' ? 'page' : null" (click)="navigate('overview')">Company</button>
+          <button type="button" [class.active]="view() === 'accounts'" [attr.aria-current]="view() === 'accounts' ? 'page' : null" (click)="navigate('accounts')">Accounts</button>
+          <button type="button" [class.active]="view() === 'transactions'" [attr.aria-current]="view() === 'transactions' ? 'page' : null" (click)="navigate('transactions')">Activity</button>
+          <button type="button" [class.active]="view() === 'anomaly'" [attr.aria-current]="view() === 'anomaly' ? 'page' : null" (click)="navigate('anomaly')">Alerts <span class="alert-count">1</span></button>
+          <button type="button" [class.active]="view() === 'model'" [attr.aria-current]="view() === 'model' ? 'page' : null" (click)="navigate('model')">Model data</button>
+        </nav>
+        <div class="administrator"><span><strong>{{ review.company.bankAdministrator }}</strong><small>Bank administrator</small></span><app-logout-button /></div>
+      </header>
+
+      <div class="review-rail" aria-label="Review progress">
+        @for (step of steps; track step.id; let index = $index) {
+          <button type="button" [class.reached]="index <= currentStep()" (click)="navigate(step.id)"><span>{{ index + 1 }}</span><small>{{ step.label }}</small></button>
+        }
+      </div>
+
+      @switch (view()) {
+        @case ('overview') {
+          <div class="view-stack">
+            <section class="screen-heading">
+              <div><p class="eyebrow">Company monitoring</p><h1>{{ review.company.name }} · Account portfolio</h1><p>Review company-level anomalies and the accounts they affect.</p></div>
+              <div class="heading-actions">
+                <label class="upload-button"><input type="file" accept=".csv,text/csv" (change)="uploadCsv($event)" />{{ uploadState() === 'loading' ? 'Analyzing…' : 'Load account CSV' }}</label>
+                <span class="mode-pill">{{ review.analysis.mode === 'live' ? 'Live analysis' : 'API snapshot' }}</span>
+              </div>
+            </section>
+
+            <section class="summary-grid" aria-label="Company account summary">
+              <article><span class="token">NI</span><div><strong>{{ review.company.name }}</strong><small>Corporate account portfolio</small></div><b>{{ review.users.length }} users</b></article>
+              <article class="summary-alert"><span class="token">A3</span><div><strong>Account3</strong><small>KK-Konto · anomaly found</small></div><b>Rank #{{ review.alert.rank }}</b></article>
+              <article><span class="token">{{ review.dataset.rows }}</span><div><strong>{{ review.dataset.period }} history</strong><small>{{ review.dataset.columns }} CSV fields</small></div><b>{{ review.dataset.rows }} rows</b></article>
+            </section>
+
+            <section class="company-strip">
+              <div><p class="eyebrow">Selected company history</p><h2>{{ review.company.name }} · monitored accounts</h2><p>{{ review.dataset.fileName }}</p></div>
+              <div class="strip-metrics"><span><small>Transactions</small><strong>{{ review.dataset.rows }}</strong></span><span><small>Reference period</small><strong>{{ review.dataset.period }}</strong></span><span><small>Top consensus</small><strong>{{ review.alert.consensus.toFixed(3) }}</strong></span></div>
+            </section>
+
+            <section class="overview-focus">
+              <article class="account-card"><span class="card-brand">Pulse Business</span><span class="card-chip"></span><strong>ACCOUNT3</strong><small>JANE DOE · KK-KONTO</small></article>
+              <div class="account-copy"><span class="mode-pill">{{ review.analysis.modelVersion }}</span><h2>Account3 · KK-Konto</h2><p>{{ review.dataset.rows }} transactions · {{ review.dataset.period }} account history</p><p class="subtle">The ensemble linked this alert to activity in the selected company account. Human review remains required.</p><div class="inline-metrics"><span><small>Anomaly rank</small><strong>#{{ review.alert.rank }} of {{ review.alert.population }}</strong></span><span><small>Model agreement</small><strong>{{ review.alert.agreement }} / 3</strong></span></div><button class="secondary-button" type="button" (click)="navigate('accounts')">Open account review</button></div>
+              <article class="alert-card"><div><p class="eyebrow alert-text">Anomaly detected</p><h2>Unusual {{ review.alert.merchant }} expense</h2><div class="chip-row"><span class="status status-anomaly">{{ review.alert.date }}</span><span class="status">Rank #{{ review.alert.rank }} of {{ review.alert.population }}</span></div><strong class="alert-amount">{{ review.alert.amount }}</strong><p>Consensus {{ review.alert.consensus.toFixed(3) }}. This signal represents relative unusualness, not a fraud verdict.</p></div><button class="primary-button" type="button" (click)="navigate('anomaly')">View anomaly details</button></article>
+            </section>
+            <app-company-monthly-anomalies [review]="review" (openAlerts)="navigate('anomaly')" />
+          </div>
+        }
+
+        @case ('accounts') {
+          <div class="view-stack">
+            <section class="screen-heading"><div><p class="eyebrow">Company directory</p><h1>Company users</h1><p>{{ review.company.account }} is mapped to {{ review.company.affectedUser }} by the company directory.</p></div><span class="metric-callout"><small>Open alerts</small><strong>1 review required</strong></span></section>
+            <section class="table-panel" aria-labelledby="user-table-title">
+              <header><div><h2 id="user-table-title">Users and linked accounts</h2><p>Sorted by alert relevance</p></div><span class="mode-pill">{{ review.users.length }} users</span></header>
+              <div class="data-table account-table" role="table" aria-label="Company users and linked accounts">
+                <div class="table-head" role="row"><span>User</span><span>Role & access</span><span>Linked account</span><span>Recent activity</span><span>Status</span><span>Action</span></div>
+                @for (user of review.users; track user.id) {
+                  <article class="table-row" [class.row-anomaly]="user.status === 'anomaly'" role="row">
+                    <div class="entity"><span class="token">{{ user.initials }}</span><span><strong>{{ user.name }}</strong><small>{{ user.status === 'anomaly' ? 'Account owner' : 'Company user' }}</small></span></div>
+                    <div><strong>{{ user.role }}</strong><small>{{ user.access }}</small></div><div><strong>{{ user.account }}</strong><small>Company directory</small></div><div><strong>{{ user.activity }}</strong><small>{{ user.amount }} · {{ user.detail }}</small></div><div><span class="status" [class.status-anomaly]="user.status === 'anomaly'">{{ statusLabel(user.status) }}</span></div><div><button class="compact-button" type="button" [disabled]="user.status !== 'anomaly'" (click)="navigate('transactions')">{{ user.status === 'anomaly' ? 'Review user' : 'No alert' }}</button></div>
+                  </article>
+                }
+              </div>
+            </section>
+          </div>
+        }
+
+        @case ('transactions') {
+          <div class="view-stack">
+            <section class="attribution">
+              <div><p class="eyebrow">Flagged user</p><div class="entity large"><span class="token">JD</span><span><h1>{{ review.company.affectedUser }}</h1><small>Finance manager · Account3 owner</small></span></div></div>
+              <div class="attribution-note"><p class="eyebrow">Alert attribution</p><h2>Detected in Account3 transaction history</h2><p>Model link: source Account3 and label KK-Konto. User link: Account3 owner from the company directory.</p></div>
+              <div class="attribution-alert"><span><small>Anomaly detected</small><strong>{{ review.alert.merchant }}</strong><em>{{ review.alert.date }}</em></span><strong>{{ review.alert.amount }}</strong></div>
+            </section>
+            <section class="table-panel" aria-labelledby="transaction-table-title">
+              <header><div><h2 id="transaction-table-title">Recent transactions</h2><p>Account3 · KK-Konto · CSV account history</p></div><span class="mode-pill">{{ review.dataset.period }}</span></header>
+              <div class="data-table transaction-table" role="table" aria-label="Recent company transactions">
+                <div class="table-head" role="row"><span>Transaction</span><span>Source</span><span>Date</span><span>Amount</span><span>Status</span><span>Action</span></div>
+                @for (transaction of review.transactions; track transaction.id) {
+                  <article class="table-row" [class.row-anomaly]="transaction.status === 'anomaly'" role="row"><div><strong>{{ transaction.title }}</strong><small>{{ transaction.type }} · {{ transaction.target }}</small></div><div><strong>{{ transaction.source }}</strong><small>Source account</small></div><div><strong>{{ transaction.date }}</strong><small>{{ transaction.target }}</small></div><div><strong>{{ transaction.amount }}</strong><small>Base {{ transaction.baseAmount }}</small></div><div><span class="status" [class.status-anomaly]="transaction.status === 'anomaly'">{{ statusLabel(transaction.status) }}</span></div><div><button class="compact-button" type="button" [disabled]="transaction.status !== 'anomaly'" (click)="navigate('anomaly')">{{ transaction.status === 'anomaly' ? 'Review' : 'Settled' }}</button></div></article>
+                }
+              </div>
+            </section>
+          </div>
+        }
+
+        @case ('anomaly') {
+          <div class="view-stack">
+            <app-company-alert-window [review]="review" />
+
+            <section class="anomaly-hero">
+              <article class="hero-alert"><p class="eyebrow alert-text">Selected anomaly</p><h1>{{ review.alert.title }}</h1><strong>{{ review.alert.amount }}</strong><p>Expense · {{ review.dataset.account }}</p><small>{{ review.alert.date }} · Settled</small></article>
+              <article><p class="eyebrow">Relative anomaly score</p><div class="consensus"><strong>{{ review.alert.consensus.toFixed(3) }}</strong><span class="mode-pill">Rank #{{ review.alert.rank }} of {{ review.alert.population }}</span></div><p>Relative unusualness—not a fraud verdict</p><div class="score-track"><i [style.width.%]="scoreWidth(review.alert.consensus)"></i></div><small>Model agreement {{ review.alert.agreement }} / 3</small></article>
+              <article><p class="eyebrow">Transaction path</p><h2>KK-Konto → {{ review.alert.merchant }}</h2><dl><div><dt>Source</dt><dd>Account3 · KK-Konto</dd></div><div><dt>Target</dt><dd>{{ review.alert.merchant }}</dd></div></dl><span class="status">No geo data</span></article>
+            </section>
+
+            <section class="analytics">
+              <article class="score-card"><header><div><h2>Model score comparison</h2><p>Higher values rank the transaction as more unusual.</p></div><span class="mode-pill">Percentile 0–1</span></header>
+                @for (score of [{ label: 'Isolation Forest', value: review.scores.isolationForest }, { label: 'Local Outlier Factor', value: review.scores.localOutlierFactor }, { label: 'PCA reconstruction', value: review.scores.pcaReconstruction }]; track score.label) {
+                  <div class="score-row"><p><span>{{ score.label }}</span><strong>{{ score.value.toFixed(3) }}</strong></p><div class="score-track"><i [style.width.%]="scoreWidth(score.value)"></i></div></div>
+                }
+              </article>
+              <article class="agreement-card"><header><div><h2>Model agreement</h2><p>Detectors above the review threshold.</p></div><span class="mode-pill">{{ review.alert.agreement }} / 3</span></header><ul><li><i></i>Isolation Forest <strong>{{ review.scores.isolationForest.toFixed(3) }}</strong></li><li><i></i>LOF <strong>{{ review.scores.localOutlierFactor.toFixed(3) }}</strong></li><li><i></i>PCA reconstruction <strong>{{ review.scores.pcaReconstruction.toFixed(3) }}</strong></li></ul><div class="explanation"><strong>Why it was highlighted</strong><p>{{ review.alert.agreement }} of 3 detectors rank this expense as unusual within {{ review.company.name }}’s {{ review.dataset.period }} Account3 history.</p></div></article>
+              <article class="rank-card"><header><div><h2>Relative rank</h2><p>{{ review.alert.population }} company transactions</p></div></header><div class="rank-layout"><div><strong>#{{ review.alert.rank }}</strong><span>of {{ review.alert.population }}</span><small>Consensus {{ review.alert.consensus.toFixed(3) }}</small></div><div class="rank-bars" aria-label="Top anomaly score ranks">@for (entry of review.evidence.rankingEntries; track entry.transactionId; let index = $index) { <span><i [class.top]="entry.selected" [style.height.px]="rankHeight(entry.score)"></i><small>#{{ index + 1 }}</small></span> }</div></div></article>
+            </section>
+
+            <section class="alert-review-grid">
+              @if (selectedTransaction(); as transaction) { <article class="data-card"><header><div><h2>Transaction data</h2><p>The banking fields attached to this alert.</p></div><span class="mode-pill">CSV · {{ review.dataset.columns }} fields</span></header><dl class="data-grid"><div><dt>Type</dt><dd>{{ transaction.type }}</dd></div><div><dt>Amount</dt><dd>{{ review.alert.amount }}</dd></div><div><dt>Source</dt><dd>{{ transaction.source }}</dd></div><div><dt>Base amount</dt><dd>{{ review.alert.baseAmount }}</dd></div><div><dt>Date</dt><dd>{{ review.alert.date }}</dd></div><div><dt>Target</dt><dd>{{ transaction.target }}</dd></div><div><dt>Exchange rate</dt><dd>{{ review.alert.exchangeRate.toFixed(4) }}</dd></div><div><dt>Transaction ID</dt><dd>{{ review.alert.transactionId }}</dd></div></dl><p>Location and coordinates are not provided by the source dataset.</p></article> }
+              <article class="review-card"><header><div><h2>Human review</h2><p>Complete the account context before taking action.</p></div><span class="status status-anomaly">Review required</span></header><ul><li><span aria-hidden="true">1</span><div><strong>Confirm the account owner</strong><small>{{ review.company.affectedUser }} · {{ review.company.account }}</small></div></li><li><span aria-hidden="true">2</span><div><strong>Compare nearby activity</strong><small>{{ review.transactions.length }} recent transactions are available in this review.</small></div></li><li><span aria-hidden="true">3</span><div><strong>Assess the model evidence</strong><small>Compare the detector scores and relative rank shown above.</small></div></li></ul></article>
+            </section>
+          </div>
+        }
+
+        @case ('model') {
+          <app-company-model-data (backToAlert)="navigate('anomaly')" />
+        }
+      }
+
+      @if (uploadState() === 'loaded') { <div class="toast" role="status">CSV loaded · analysis synchronized</div> }
+      @if (uploadState() === 'error') { <div class="toast toast-error" role="alert">The analysis service could not process this file.</div> }
+      <footer class="company-footer"><div><span class="brand"><span>Pulse</span><strong>Business</strong></span><p>Anomaly review for {{ review.company.name }} · Account3</p></div><div><small>Dataset</small><p>{{ review.dataset.rows }} transactions · {{ review.dataset.period }}</p></div><div><small>Decision support</small><p>Human review required</p></div></footer>
+    </div>
+  } @else if (error(); as message) {
+    <section class="company-state" role="alert"><span aria-hidden="true">!</span><div><h1>Company analysis unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></div></section>
+  } @else {
+    <section class="company-state" aria-live="polite"><span class="loader" aria-hidden="true"></span><div><h1>Loading company portfolio…</h1><p>Running the account anomaly review.</p></div></section>
+  }
+</main>

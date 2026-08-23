@@ -1,0 +1,43 @@
+:host { display: block; min-height: 100dvh; color: #202a33; background: #edf1f4; }
+* { box-sizing: border-box; }
+button { font: inherit; }
+button { cursor: pointer; }
+.login-page { min-height: 100dvh; display: grid; place-items: center; padding: 28px; background: radial-gradient(circle at 10% 12%, rgba(45, 105, 153, .18), transparent 28rem), #edf1f4; }
+.login-shell { width: min(1080px, 100%); min-height: 610px; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; border: 1px solid #d6e0e7; border-radius: 30px; background: white; box-shadow: 0 28px 75px rgba(38, 57, 72, .17); }
+.login-brand { position: absolute; top: 34px; left: 38px; display: flex; align-items: center; gap: 10px; color: white; text-transform: uppercase; }
+.brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 13px; background: rgba(255,255,255,.12); font-weight: 900; }
+.login-brand > span:last-child { display: grid; }
+.login-brand strong { letter-spacing: .08em; }
+.login-brand small { opacity: .68; font-size: 9px; letter-spacing: .17em; }
+.welcome-panel { display: flex; flex-direction: column; justify-content: center; padding: 110px 58px 55px; color: white; background: linear-gradient(145deg, #173e60, #245f91); }
+.eyebrow { margin: 0 0 14px; color: #a9c8df; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.welcome-panel h1 { margin: 0; font-size: clamp(38px, 5vw, 57px); line-height: 1.03; letter-spacing: -.055em; }
+.welcome-panel > p:not(.eyebrow) { max-width: 410px; margin: 20px 0 0; color: #ccdae5; line-height: 1.6; }
+.trust-list { display: grid; gap: 13px; margin-top: 45px; color: #dce7ee; font-size: 12px; }
+.trust-list span { display: flex; align-items: center; gap: 10px; }
+.trust-list i { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #4d806b; font-style: normal; }
+.access-panel { align-self: stretch; display: grid; align-content: center; gap: 24px; padding: 65px 58px 45px; background: white; }
+.access-panel header p { margin: 0 0 5px; color: #647584; font-size: 12px; font-weight: 700; }
+.access-panel h2 { margin: 0; font-size: 29px; letter-spacing: -.035em; }
+fieldset { min-width: 0; margin: 2px 0 0; padding: 0; border: 0; }
+legend { display: block; margin-bottom: 8px; color: #485762; font-size: 11px; font-weight: 800; }
+.client-options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.client-options button { min-height: 108px; display: grid; grid-template-columns: 32px 1fr; align-content: center; gap: 2px 8px; padding: 14px; border: 1px solid #d8e0e5; border-radius: 14px; color: #52616d; background: #f8fafb; text-align: left; }
+.client-options button[aria-pressed='true'] { color: #1c466b; border-color: #6b94b2; background: #eaf2f8; box-shadow: inset 0 0 0 1px #6b94b2; }
+.client-options button > span { grid-row: 1 / 3; font-size: 23px; }
+.client-options strong { font-size: 12px; }
+.client-options small { color: #71808b; font-size: 9px; line-height: 1.35; }
+.submit-button { min-height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 17px; border: 0; border-radius: 12px; color: white; background: #245f91; font-size: 12px; font-weight: 800; }
+.submit-button:hover { background: #1c4f78; }
+.demo-note { margin: -4px 0 0; color: #7b8790; font-size: 9px; line-height: 1.45; }
+:focus-visible { outline: 3px solid rgba(36,95,145,.4); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .login-page { padding: 0; }
+  .login-shell { min-height: 100dvh; grid-template-columns: 1fr; border: 0; border-radius: 0; background: #173e60; }
+  .welcome-panel { padding: 115px 28px 42px; }
+  .welcome-panel h1 { font-size: 40px; }
+  .trust-list { display: none; }
+  .access-panel { padding: 36px 28px; border-radius: 28px 28px 0 0; background: white; }
+}
+@media (max-width: 430px) { .client-options { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

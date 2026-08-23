@@ -1,0 +1,66 @@
+<main class="confirmation-shell" [attr.aria-busy]="loading()">
+  @if (transaction(); as transaction) {
+  @if (dashboard(); as dashboard) {
+  <header>
+    <a class="brand" routerLink="/" aria-label="Pulse Bank overview">
+      <span class="pulse-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span><strong>Pulse</strong><small>Bank</small></span>
+    </a>
+    <app-logout-button />
+    <a class="close-link" routerLink="/" aria-label="Close and return to overview">×</a>
+  </header>
+
+  <section class="success-hero" aria-labelledby="success-title">
+    <div class="success-mark" aria-hidden="true">
+      <span class="ring ring-one"></span><span class="ring ring-two"></span>
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" /><path d="m36 61 16 16 33-36" /></svg>
+      <i class="spark spark-one">✦</i><i class="spark spark-two">✦</i><i class="spark spark-three">✦</i>
+    </div>
+    <p class="eyebrow">Activity confirmed</p>
+    <h1 id="success-title">Thanks, {{ dashboard.user.firstName }}.<br />We’ve marked this as you.</h1>
+    <p class="intro">Your account is secure and your financial pulse has been updated with this activity.</p>
+  </section>
+
+  <section class="transaction-card" aria-label="Confirmed transaction">
+    <span class="merchant-logo" [attr.data-icon]="transaction.icon" aria-hidden="true">
+      @switch (transaction.icon) {
+        @case ('bag') { <svg viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.3 4 272.1c0 26 4.7 52.9 14.1 80.7 12.6 36.7 58 126.7 105.4 125.2 24.8-.6 42.3-17.6 74.6-17.6 31.4 0 47.6 17.6 75.3 17.6 47.8-.7 88.9-82.5 100.9-119.3-64.1-30.2-60.7-88-55.6-90Zm-57.9-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3Z" /></svg> }
+        @case ('car') { <svg viewBox="0 0 100 100"><path d="M18 62 12 52l9-30h58l9 30-6 10M18 62h64v21H70V72H30v11H18V62Zm11-18h13m16 0h13M26 52h48" /></svg> }
+        @case ('music') { <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" /><path d="M29 39c15-5 34-3 47 5M31 53c13-4 29-2 41 5M34 67c10-2 22 0 31 5" /></svg> }
+      }
+    </span>
+    <div class="transaction-copy"><strong>{{ transaction.merchant }}</strong><span>{{ transaction.category }}&nbsp; · &nbsp;{{ transaction.day }}, {{ transaction.time }}</span></div>
+    <div class="transaction-amount"><strong>− {{ transaction.amount }}</strong><span class="verified"><i aria-hidden="true">✓</i>Verified by you</span></div>
+  </section>
+
+  <section class="next-steps" aria-labelledby="next-title">
+    <div class="section-title"><span></span><h2 id="next-title">What happens next</h2><span></span></div>
+    <div class="step-list">
+      <article>
+        <span class="step-icon green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v6h6" /><path d="m9 12 2 2 4-5" /></svg></span>
+        <div><h3>Your pattern is updated</h3><p>Similar purchases will be recognised more accurately in the future.</p></div>
+      </article>
+      <article>
+        <span class="step-icon purple" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3.4 9.5 8 11 4.6-1.5 8-5.5 8-11V5l-8-3Z" /><path d="m8.5 12 2.3 2.3 4.8-5" /></svg></span>
+        <div><h3>No further action needed</h3><p>The transaction remains approved and your card continues as normal.</p></div>
+      </article>
+      <article>
+        <span class="step-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7" /><path d="m4 7 4-3 4 3 4-3 4 3" /></svg></span>
+        <div><h3>Your pulse gets smarter</h3><p>Your feedback helps tailor anomaly detection to your spending habits.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="primary-action" type="button" routerLink="/">Return to overview <span aria-hidden="true">→</span></button>
+    <button class="secondary-action" type="button" [routerLink]="['/activity', transaction.id]">View transaction analysis</button>
+  </div>
+
+  <p class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Your feedback is private and only used to protect your account.</p>
+  }
+  } @else if (error(); as message) {
+    <section class="success-hero" role="alert"><h1>Confirmation unavailable</h1><p>{{ message }}</p><button type="button" (click)="retry()">Try again</button></section>
+  } @else {
+    <section class="success-hero" aria-live="polite"><h1>Loading confirmation…</h1></section>
+  }
+</main>
