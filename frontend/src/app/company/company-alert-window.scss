@@ -17,22 +17,16 @@ h1, p { margin-top: 0; }
 .window-summary small { color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .window-summary strong { color: var(--blue-deep); font-size: 13px; }
 .monthly-anomaly-list { display: grid; }
-.monthly-anomaly-list article { display: grid; grid-template-columns: 32px minmax(0, 1fr) 90px 78px 155px; align-items: center; gap: 13px; min-height: 64px; padding: 10px 18px; border-top: 1px solid #e8edf0; }
+.monthly-anomaly-list article { display: grid; grid-template-columns: 32px minmax(0, 1fr) 130px; align-items: center; gap: 13px; min-height: 64px; padding: 10px 18px; border-top: 1px solid #e8edf0; }
 .monthly-anomaly-list article:first-child { border-top: 0; }
 .monthly-anomaly-list article.selected { box-shadow: inset 4px 0 0 var(--alert); background: var(--alert-soft); }
 .anomaly-index { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; color: var(--blue-deep); background: var(--blue-soft); font-size: 9px; font-weight: 850; }
 .selected .anomaly-index { color: white; background: var(--alert); }
-.monthly-anomaly-copy, .monthly-anomaly-score, .monthly-anomaly-rank, .monthly-anomaly-amount { min-width: 0; display: grid; gap: 3px; }
+.monthly-anomaly-copy, .monthly-anomaly-amount { min-width: 0; display: grid; gap: 3px; }
 .monthly-anomaly-copy strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .monthly-anomaly-list small { color: var(--muted); font-size: 8px; }
-.monthly-anomaly-score strong, .monthly-anomaly-rank strong { color: var(--blue-deep); font-size: 11px; }
 .monthly-anomaly-amount { text-align: right; }
 .monthly-anomaly-amount strong { color: var(--alert); font-size: 12px; }
-
-@media (max-width: 1050px) {
-  .monthly-anomaly-list article { grid-template-columns: 32px minmax(0, 1fr) 80px 135px; }
-  .monthly-anomaly-rank { display: none; }
-}
 
 @media (max-width: 720px) {
   .alert-window-heading { align-items: flex-start; flex-direction: column; }
@@ -41,6 +35,5 @@ h1, p { margin-top: 0; }
   .window-summary span { border-top: 1px solid var(--line); border-left: 0; }
   .window-summary span:first-child { border-top: 0; }
   .monthly-anomaly-list article { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 9px; }
-  .monthly-anomaly-score { display: none; }
   .monthly-anomaly-amount small { display: none; }
 }

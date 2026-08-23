@@ -1,5 +1,6 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CompanyAnomalyReviewDto, CompanyView, ReviewStatus } from './company-anomaly.models';
 import { CompanyAnomalyService } from './company-anomaly.service';
@@ -9,7 +10,7 @@ import { CompanyModelData } from './company-model-data';
 import { LogoutButton } from '../core/auth/logout-button';
 
 @Component({
-  imports: [CompanyAlertWindow, CompanyModelData, CompanyMonthlyAnomalies, LogoutButton],
+  imports: [CompanyAlertWindow, CompanyModelData, CompanyMonthlyAnomalies, LogoutButton, RouterLink],
   selector: 'app-company-dashboard',
   styleUrl: './company-dashboard.scss',
   templateUrl: './company-dashboard.html',
@@ -28,10 +29,9 @@ export class CompanyDashboard {
     { id: 'accounts', label: 'Account' },
     { id: 'transactions', label: 'Transactions' },
     { id: 'anomaly', label: 'Evidence' },
-    { id: 'model', label: 'Model data' },
   ];
   protected readonly currentStep = computed(() =>
-    ['overview', 'accounts', 'transactions', 'anomaly', 'model'].indexOf(this.view()),
+    ['overview', 'accounts', 'transactions', 'anomaly'].indexOf(this.view()),
   );
   protected readonly selectedTransaction = computed(() => this.review()?.transactions[0] ?? null);
 
@@ -72,14 +72,6 @@ export class CompanyDashboard {
     if (status === 'anomaly') return 'Anomaly detected';
     if (status === 'settled') return 'Settled';
     return 'Reference data';
-  }
-
-  protected scoreWidth(score: number): number {
-    return Math.min(100, Math.max(0, score * 100));
-  }
-
-  protected rankHeight(score: number): number {
-    return Math.max(10, score * 82);
   }
 
   private loadReview(): void {

@@ -15,6 +15,13 @@ export const routes: Routes = [
       import('./company/company-dashboard').then(({ CompanyDashboard }) => CompanyDashboard),
   },
   {
+    path: 'radar',
+    title: 'Financial Decision Radar | Pulse Bank',
+    canActivate: [companyClientGuard],
+    loadComponent: () =>
+      import('./financial-radar/financial-radar').then(({ FinancialRadar }) => FinancialRadar),
+  },
+  {
     path: '',
     title: 'Pulse Bank Overview',
     canActivate: [privateClientGuard],

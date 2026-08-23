@@ -1,0 +1,114 @@
+<main class="radar-shell" [attr.aria-busy]="loading() || scenarioLoading()">
+  <header class="radar-header">
+    <a class="radar-brand" routerLink="/radar" aria-label="Financial Decision Radar home"><span>R</span><strong>Financial Decision Radar</strong></a>
+    <nav aria-label="Financial Decision Radar navigation">
+      <a routerLink="/company">Back to company banking</a>
+      <app-logout-button />
+    </nav>
+  </header>
+
+  @if (loading() && !dashboard()) {
+    <section class="radar-state" aria-live="polite"><span class="loader" aria-hidden="true"></span><div><h1>Analyzing financial data…</h1><p>Preparing the 90-day liquidity forecast.</p></div></section>
+  } @else if (!dashboard()) {
+    <section class="radar-state error-state" role="alert"><span aria-hidden="true">!</span><div><h1>Financial Decision Radar unavailable</h1><p>{{ error() }}</p><button type="button" (click)="loadDashboard()">Try again</button></div></section>
+  } @else if (dashboard(); as dashboard) {
+    <div class="radar-content">
+      @if (error(); as message) {
+        <div class="error-banner" role="alert"><span>{{ message }}</span><button type="button" aria-label="Dismiss message" (click)="error.set(null)">×</button></div>
+      }
+
+      <section class="company-summary" aria-labelledby="radar-title">
+        <div><p class="eyebrow">Company</p><h1 id="radar-title">{{ dashboard.company }}</h1><p>Financial Decision Radar · {{ formatDate(dashboard.as_of_date) }}</p></div>
+        <dl>
+          <div><dt>Net cash flow</dt><dd>{{ formatMoney(dashboard.net_cashflow) }}</dd></div>
+          <div><dt>Liquidity buffer</dt><dd>{{ formatMoney(dashboard.liquidity_buffer) }}</dd></div>
+          <div [class.alert-metric]="balanceAlreadyBelow() || shortfallDate()"><dt>{{ balanceAlreadyBelow() ? 'Buffer status' : 'Possible shortfall' }}</dt><dd>{{ balanceAlreadyBelow() ? 'Already below' : formatDate(shortfallDate()) }}</dd></div>
+        </dl>
+        <div class="balance-control">
+          <label for="current-balance">Current balance for forecast</label>
+          <div><input id="current-balance" type="text" inputmode="decimal" [value]="balanceInput()" [placeholder]="formatMoney(dashboard.available_balance)" (input)="updateBalance($event)" (keydown.enter)="applyBalance()" /><button type="button" (click)="applyBalance()">Apply balance</button></div>
+          <small>Currently {{ formatMoney(dashboard.available_balance) }}</small>
+        </div>
+      </section>
+
+      <section class="forecast-card" aria-labelledby="forecast-title">
+        <header>
+          <div><p class="eyebrow">Liquidity outlook</p><h2 id="forecast-title">{{ dashboard.horizon_days }}-day liquidity forecast</h2><p>{{ scenario() ? 'Scenario forecast with delayed income' : 'Base forecast from recurring transactions' }}</p></div>
+          <div class="legend" aria-label="Chart legend"><span><i class="median-key"></i>Expected</span><span><i class="range-key"></i>P10–P90</span><span><i class="buffer-key"></i>Buffer</span>@if (scenario()) { <span><i class="base-key"></i>Base</span> }</div>
+        </header>
+
+        @if (chart(); as chart) {
+          <div class="chart-layout">
+            <div class="y-axis" aria-hidden="true"><span>{{ formatMoney(chart.maximum) }}</span><span>{{ formatMoney((chart.maximum + chart.minimum) / 2) }}</span><span>{{ formatMoney(chart.minimum) }}</span></div>
+            <svg class="forecast-chart" viewBox="0 0 900 225" role="img" [attr.aria-label]="dashboard.horizon_days + '-day liquidity forecast'">
+              <defs><linearGradient id="radarRange" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5c518" stop-opacity=".34" /><stop offset="100%" stop-color="#f5c518" stop-opacity=".08" /></linearGradient></defs>
+              <line x1="24" y1="18" x2="876" y2="18" class="grid-line" />
+              <line x1="24" y1="110" x2="876" y2="110" class="grid-line" />
+              <line x1="24" y1="202" x2="876" y2="202" class="grid-line" />
+              <polygon [attr.points]="chart.range" fill="url(#radarRange)" />
+              <line x1="24" [attr.y1]="chart.bufferY" x2="876" [attr.y2]="chart.bufferY" class="buffer-line" />
+              @if (scenario() && chart.baseline) { <polyline [attr.points]="chart.baseline" class="base-line" /> }
+              <polyline [attr.points]="chart.median" class="median-line" />
+            </svg>
+            <div class="x-axis" aria-hidden="true"><span>{{ formatShortDate(chart.firstDate) }}</span><span>{{ formatShortDate(chart.middleDate) }}</span><span>{{ formatShortDate(chart.lastDate) }}</span></div>
+          </div>
+        } @else {
+          <p class="empty-chart">No forecast points are available.</p>
+        }
+      </section>
+
+      <section class="decision-section" aria-labelledby="decision-title">
+        <header><div><p class="eyebrow">Priority review</p><h2 id="decision-title">Decision radar</h2></div><span>{{ dashboard.decisions.length }} insights · ordered by urgency</span></header>
+        @if (dashboard.decisions.length > 0) {
+          <div class="decision-grid">
+            @for (card of dashboard.decisions; track card.id) {
+              <button type="button" class="decision-card" [class.high-priority]="card.priority === 'high'" (click)="openCard(card)">
+                <span class="decision-icon" aria-hidden="true">{{ decisionIcon(card) }}</span>
+                <span class="decision-copy"><strong>{{ card.title }}</strong><small>{{ card.risk }}</small></span>
+                <span class="confidence">{{ card.confidence }}% confidence</span>
+                <span class="details">Details →</span>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="empty-decisions">No prioritized insights for this period.</p>
+        }
+      </section>
+
+      <section class="scenario-card" aria-labelledby="scenario-title">
+        <header><span aria-hidden="true">?</span><div><p class="eyebrow">Scenario planning</p><h2 id="scenario-title">What if?</h2><p>{{ incomeEvent() ? 'When will the expected income from ' + incomeEvent()!.counterparty + ' arrive?' : 'No recurring income was found for a scenario.' }}</p></div></header>
+        <div class="scenario-options">
+          @for (option of scenarioOptions; track option.label) {
+            <button type="button" [class.active]="selectedDelay() === option.days" [disabled]="!incomeEvent() || scenarioLoading()" (click)="selectScenario(option.days)">{{ option.label }} @if (selectedDelay() === option.days && scenario()?.buffer_protected) { <span aria-label="Buffer protected">✓</span> }</button>
+          }
+        </div>
+        <div class="scenario-result" [class.protected]="scenario()?.buffer_protected" [class.at-risk]="shortfallDate() && !scenario()?.buffer_protected">
+          <span aria-hidden="true">{{ scenarioLoading() ? '…' : scenario()?.buffer_protected ? '✓' : '!' }}</span>
+          <p>{{ scenarioLoading() ? 'Calculating scenario…' : scenarioMessage() }}</p>
+        </div>
+      </section>
+
+      <footer>Financial Decision Radar · Liquidity analysis for Swiss SMEs · MVP</footer>
+    </div>
+  }
+
+  @if (selectedCard(); as card) {
+    <div class="dialog-layer">
+      <button class="dialog-backdrop" type="button" aria-label="Close decision details" (click)="closeCard()"></button>
+      <section class="decision-dialog" role="dialog" aria-modal="true" aria-labelledby="decision-dialog-title">
+        <header><div><p class="eyebrow">Decision insight</p><h2 id="decision-dialog-title">{{ card.title }}</h2></div><button type="button" aria-label="Close decision details" (click)="closeCard()">×</button></header>
+        <div class="dialog-content">
+          <div class="dialog-metrics"><span><small>Status</small><strong>{{ card.status }}</strong></span><span><small>Confidence</small><strong>{{ card.confidence }}%</strong><progress max="100" [value]="card.confidence">{{ card.confidence }}%</progress></span></div>
+          <section><h3>Risk</h3><p>{{ card.risk }}</p></section>
+          <section><h3>Cause</h3><p>{{ card.cause }}</p></section>
+          <section class="impact"><h3>Impact</h3><p>{{ card.impact }}</p></section>
+          <section><h3>Confidence</h3><p>{{ card.confidence_reason }}</p></section>
+          <section><h3>Supporting transactions</h3><p>{{ card.evidence_summary }}</p>
+            <ul class="evidence-list">@for (transaction of card.evidence; track $index) { <li><span><strong>{{ transaction.counterparty }}</strong><small>{{ formatDate(transaction.date) }} · {{ transaction.account_id }}</small></span><b>{{ formatMoney(transaction.amount) }}</b></li> } @empty { <li>No individual supporting transactions are available.</li> }</ul>
+          </section>
+          <section><h3>Possible options</h3><ul class="option-list">@for (option of card.options; track option) { <li><span aria-hidden="true">→</span>{{ option }}</li> }</ul></section>
+        </div>
+      </section>
+    </div>
+  }
+</main>

@@ -1,156 +1,74 @@
+@let data = review();
 <div class="model-page">
   <section class="model-hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Model intelligence</p>
-      <h1>Every signal, one clear review.</h1>
-      <p>Explore the complete response from the anomaly ensemble—from portfolio-level patterns to every raw transaction and model field.</p>
+    <div>
+      <p class="eyebrow">Model data</p>
+      <h1>Technical signals,<br />kept out of the alert flow.</h1>
+      <p>This workspace contains the live ML service status, prediction response, detector values and exact API payload used for the selected transaction.</p>
     </div>
     <div class="hero-actions">
-      <label class="upload-button">
-        <input type="file" accept=".csv,text/csv" (change)="uploadCsv($event)" />
-        {{ loading() ? 'Running models…' : current() ? 'Analyse another CSV' : 'Choose account CSV' }}
-      </label>
+      <button type="button" class="secondary" (click)="backToAlert.emit()">Back to alert review</button>
+      <button type="button" class="primary" [disabled]="healthLoading() || predictionLoading()" (click)="refresh()">{{ healthLoading() || predictionLoading() ? 'Refreshing…' : 'Refresh ML data' }}</button>
     </div>
-    <div class="hero-orbit" aria-hidden="true"><i></i><i></i><i></i><span>ML</span></div>
   </section>
 
-  <section class="dataset-bar" aria-label="Selected dataset">
-    <div><span>Dataset</span><strong>{{ current()?.fileName ?? expectedFile(account()) }}</strong></div>
-    <div><span>Scope</span><strong>{{ accountLabel(account()) }}</strong></div>
-    <div><span>Separation</span><strong>Datasets never merged</strong></div>
+  <section class="service-panel" aria-labelledby="service-status-title">
+    <div class="service-copy">
+      <span class="service-icon" [class.offline]="healthError()" aria-hidden="true">{{ healthError() ? '×' : healthLoading() ? '…' : '✓' }}</span>
+      <div><p class="eyebrow">GET /health</p><h2 id="service-status-title">ML service {{ health()?.status === 'ok' ? 'online' : healthLoading() ? 'checking…' : 'unavailable' }}</h2><p>{{ healthError() || 'The Python prediction API on port 8000 is responding.' }}</p></div>
+    </div>
+    <dl><div><dt>Status</dt><dd>{{ health()?.status ?? 'Unavailable' }}</dd></div><div><dt>API version</dt><dd>{{ health()?.version ?? '—' }}</dd></div><div><dt>Prediction endpoint</dt><dd>POST /predict</dd></div></dl>
   </section>
 
-  @if (error(); as message) { <p class="model-error" role="alert">{{ message }}</p> }
+  @if (predictionError(); as message) { <p class="model-error" role="alert">{{ message }}</p> }
 
-  @if (current(); as analysis) {
-    <section class="metric-grid" aria-label="Model analysis summary">
-      <article><span>01</span><small>Transactions</small><strong>{{ analysis.response.total_transactions }}</strong><p>Complete account records processed</p></article>
-      <article class="accent"><span>02</span><small>Anomalies</small><strong>{{ anomalies().length }}</strong><p>Items in the human review queue</p></article>
-      <article><span>03</span><small>Highest score</small><strong>{{ highestScore().toFixed(1) }}</strong><p>Relative unusualness out of 100</p></article>
-      <article><span>04</span><small>Average score</small><strong>{{ averageScore().toFixed(1) }}</strong><p>Across the submitted history</p></article>
-      <article><span>05</span><small>Full agreement</small><strong>{{ fullAgreement() }}</strong><p>All {{ analysis.response.models.length }} models agree</p></article>
-    </section>
+  <section class="metric-grid" aria-label="Technical model summary">
+    <article class="accent"><small>Live prediction</small><strong>{{ prediction()?.score ?? '—' }}</strong><p>Score returned by POST /predict</p></article>
+    <article><small>Prediction level</small><strong>{{ prediction()?.level ?? '—' }}</strong><p>{{ prediction()?.label ?? 'Waiting for response' }}</p></article>
+    <article><small>Ensemble consensus</small><strong>{{ scorePercent(data.alert.consensus).toFixed(1) }}</strong><p>Company account analysis</p></article>
+    <article><small>Relative rank</small><strong>#{{ data.alert.rank }}</strong><p>Of {{ data.alert.population }} transactions</p></article>
+    <article><small>Model agreement</small><strong>{{ data.alert.agreement }} / 3</strong><p>Detectors above review threshold</p></article>
+  </section>
 
-    @if (selected(); as transaction) {
-      <section class="inspector" aria-labelledby="transaction-inspector-title">
-        <header class="inspector-header">
-          <div><p class="eyebrow">Selected transaction</p><h2 id="transaction-inspector-title">{{ counterparty(transaction) }}</h2><p>{{ transaction.name || transaction.description || 'Bank transaction' }}</p></div>
-          <div class="amount-block"><small>Amount</small><strong>{{ formatMoney(transaction.amount, transaction.currency) }}</strong><span>{{ formatDate(transaction.transaction_date) }}</span></div>
-          <span class="anomaly-state" [class.normal]="!transaction.is_anomaly">{{ transaction.is_anomaly ? 'Anomaly #' + value(transaction.anomaly_rank) : 'Within pattern' }}</span>
-        </header>
+  <section class="prediction-grid">
+    <article class="prediction-card">
+      <header><div><p class="eyebrow">POST /predict</p><h2>Live transaction prediction</h2></div><span class="level" [attr.data-level]="prediction()?.level">{{ prediction()?.level ?? 'pending' }}</span></header>
+      @if (prediction(); as result) {
+        <div class="prediction-score"><div class="score-ring" [style.--score]="result.score"><span><strong>{{ result.score }}</strong><small>/ 100</small></span></div><div><h3>{{ result.label }}</h3><p>{{ result.explanation }}</p><dl><div><dt>Model version</dt><dd>{{ result.modelVersion }}</dd></div><div><dt>Predicted at</dt><dd>{{ formatDate(result.predictedAt) }}</dd></div><div><dt>Transaction</dt><dd>{{ result.transactionId }}</dd></div></dl></div></div>
+      } @else {
+        <div class="prediction-empty"><span class="loader" aria-hidden="true"></span><p>{{ predictionLoading() ? 'Running the selected transaction through the ML API…' : 'No prediction response is available.' }}</p></div>
+      }
+    </article>
 
-        <div class="inspector-body">
-          <section class="consensus-panel">
-            <div class="score-ring" [style.--score]="scorePercent(transaction.consensus_anomaly_score)">
-              <span><strong>{{ scorePercent(transaction.consensus_anomaly_score).toFixed(1) }}</strong><small>/ 100</small></span>
-            </div>
-            <div><p class="eyebrow">Ensemble consensus</p><h3>{{ agreement(transaction, analysis.response.models.length) }} of {{ analysis.response.models.length }} models agree</h3><p>Unusualness relative to this account’s submitted history. This is not a fraud probability.</p></div>
-          </section>
-
-          <section class="model-score-panel" aria-label="Individual model outputs">
-            @for (model of modelResults(transaction, analysis.response.models); track model.label) {
-              <article>
-                <header><span>{{ model.label }}</span><strong>{{ formatScore(model.score) }}</strong></header>
-                <div class="score-track"><i [style.width.%]="scorePercent(model.score)"></i></div>
-              </article>
-            }
-          </section>
-
-          <section class="reason-panel">
-            <p class="eyebrow">Model explanation</p>
-            @if (transaction.anomaly_reasons?.length) {
-              <ul>@for (reason of transaction.anomaly_reasons ?? []; track $index) { <li><span aria-hidden="true">{{ $index + 1 }}</span><p>{{ reason }}</p></li> }</ul>
-            } @else { <p class="empty-copy">No anomaly reasons were returned.</p> }
-            <blockquote>{{ transaction.anomaly_description || 'No additional model description was returned.' }}</blockquote>
-          </section>
-        </div>
-
-        <div class="field-sections">
-          <section>
-            <header><span>01</span><div><h3>Banking record</h3><p>All original transaction fields</p></div></header>
-            <dl>
-              <div><dt>Name</dt><dd>{{ value(transaction.name) }}</dd></div>
-              <div><dt>Type</dt><dd>{{ titleCase(transaction.type) }}</dd></div>
-              <div><dt>Status</dt><dd>{{ titleCase(transaction.status) }}</dd></div>
-              <div><dt>Description</dt><dd>{{ value(transaction.description) }}</dd></div>
-              <div><dt>Transaction date</dt><dd>{{ value(transaction.transaction_date) }}</dd></div>
-              <div><dt>Value date</dt><dd>{{ value(transaction.value_date) }}</dd></div>
-              <div><dt>Amount</dt><dd>{{ value(transaction.amount) }}</dd></div>
-              <div><dt>Currency</dt><dd>{{ value(transaction.currency) }}</dd></div>
-              <div><dt>Exchange rate</dt><dd>{{ value(transaction.exchange_rate) }}</dd></div>
-              <div><dt>Base amount</dt><dd>{{ value(transaction.base_amount) }}</dd></div>
-              <div><dt>Base currency</dt><dd>{{ value(transaction.base_currency) }}</dd></div>
-            </dl>
-          </section>
-          <section>
-            <header><span>02</span><div><h3>Transaction route</h3><p>Source and destination identifiers</p></div></header>
-            <dl>
-              <div><dt>Source ID</dt><dd>{{ value(transaction.source_id) }}</dd></div>
-              <div><dt>Source label</dt><dd>{{ value(transaction.source_label) }}</dd></div>
-              <div><dt>Target ID</dt><dd>{{ value(transaction.target_id) }}</dd></div>
-              <div><dt>Target label</dt><dd>{{ value(transaction.target_label) }}</dd></div>
-            </dl>
-          </section>
-          <section>
-            <header><span>03</span><div><h3>Derived model fields</h3><p>Every ensemble output</p></div></header>
-            <dl>
-              <div><dt>Isolation score</dt><dd>{{ value(transaction.isolation_score) }}</dd></div>
-              <div><dt>LOF score</dt><dd>{{ value(transaction.lof_score) }}</dd></div>
-              <div><dt>PCA score</dt><dd>{{ value(transaction.pca_score) }}</dd></div>
-              <div><dt>Consensus score</dt><dd>{{ value(transaction.consensus_anomaly_score) }}</dd></div>
-              <div><dt>Model agreement</dt><dd>{{ value(transaction.model_agreement) }}</dd></div>
-              <div><dt>Anomaly rank</dt><dd>{{ value(transaction.anomaly_rank) }}</dd></div>
-              <div><dt>Is anomaly</dt><dd>{{ value(transaction.is_anomaly) }}</dd></div>
-            </dl>
-          </section>
-        </div>
-
-        <details class="raw-data">
-          <summary><span>Raw transaction JSON</span><small>Exact API representation for audit and export</small></summary>
-          <pre>{{ rawJson() }}</pre>
-        </details>
-      </section>
-    }
-
-    <section class="review-queue" aria-labelledby="model-queue-title">
-      <header>
-        <div><p class="eyebrow">Complete model output</p><h2 id="model-queue-title">Transaction review queue</h2><p>Select any row to inspect every source and derived field above.</p></div>
-        <div class="queue-controls">
-          <label class="search-field"><span class="visually-hidden">Search transactions</span><input type="search" placeholder="Search name, route or type" [value]="query()" (input)="setQuery($event)" /></label>
-          <div class="filter-switch" role="group" aria-label="Result filter">
-            <button type="button" [class.active]="filter() === 'anomalies'" [attr.aria-pressed]="filter() === 'anomalies'" (click)="setFilter('anomalies')">Anomalies <span>{{ anomalies().length }}</span></button>
-            <button type="button" [class.active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="setFilter('all')">All <span>{{ analysis.response.transactions.length }}</span></button>
-          </div>
-        </div>
-      </header>
-      <div class="queue-table-wrap">
-        <table>
-          <thead><tr><th>Rank</th><th>Transaction</th><th>Route</th><th>Date</th><th>Amount</th><th>Consensus</th><th>Agreement</th><th>Decision</th></tr></thead>
-          <tbody>
-            @for (item of visibleTransactions(); track $index) {
-              <tr [class.selected]="item === selected()" [class.anomaly]="item.is_anomaly">
-                <td><strong>{{ item.is_anomaly ? '#' + value(item.anomaly_rank) : '—' }}</strong></td>
-                <td><strong>{{ counterparty(item) }}</strong><small>{{ item.name || item.description || 'Bank transaction' }}</small></td>
-                <td><span>{{ value(item.source_label) }}</span><small>→ {{ value(item.target_label) }}</small></td>
-                <td>{{ formatDate(item.transaction_date) }}</td>
-                <td><strong>{{ formatMoney(item.amount, item.currency) }}</strong></td>
-                <td><span class="score-chip">{{ scorePercent(item.consensus_anomaly_score).toFixed(1) }}</span></td>
-                <td>{{ agreement(item, analysis.response.models.length) }} / {{ analysis.response.models.length }}</td>
-                <td><button type="button" (click)="selectTransaction(item)">Inspect</button></td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        @if (!visibleTransactions().length) { <div class="no-results"><strong>No matching transactions</strong><p>Adjust the search or result filter.</p></div> }
+    <article class="detector-card">
+      <header><div><p class="eyebrow">Company ensemble</p><h2>Detector score comparison</h2></div><span class="agreement">{{ data.alert.agreement }} / 3</span></header>
+      <div class="detector-list">
+        @for (detector of detectors(); track detector.label) {
+          <div><p><span>{{ detector.label }}</span><strong>{{ formatScore(detector.score) }}</strong></p><div class="score-track"><i [style.width.%]="scorePercent(detector.score)"></i></div></div>
+        }
       </div>
-    </section>
+      <p class="technical-note">These values describe relative unusualness within the submitted company history. They are not a fraud probability.</p>
+    </article>
+  </section>
 
-    <section class="model-footer-note"><span aria-hidden="true">i</span><p><strong>Decision support, not automatic enforcement.</strong> Model signals rank unusual behaviour. A person remains responsible for review and action.</p><button type="button" (click)="backToAlert.emit()">Return to alert review</button></section>
-  } @else {
-    <section class="empty-state">
-      <div class="empty-visual" aria-hidden="true"><i></i><i></i><i></i><span>CSV</span></div>
-      <div><p class="eyebrow">Ready to extract</p><h2>Load the {{ accountLabel(account()).toLowerCase() }} model dataset</h2><p>Choose <strong>{{ expectedFile(account()) }}</strong>. The complete model response will be retained and presented without dropping any transaction or derived field.</p></div>
-      <label class="upload-button"><input type="file" accept=".csv,text/csv" (change)="uploadCsv($event)" />Choose CSV file</label>
-    </section>
-  }
+  <section class="factor-panel" aria-labelledby="factor-title">
+    <header><div><p class="eyebrow">Prediction explanation</p><h2 id="factor-title">Why the transaction received this score</h2><p>Factors returned directly by the ML `/predict` endpoint.</p></div><span>{{ prediction()?.factors?.length ?? 0 }} factors</span></header>
+    <div class="factor-grid">
+      @for (factor of prediction()?.factors ?? []; track factor.type) {
+        <article [class.unusual]="factor.unusual"><span class="factor-icon" aria-hidden="true">{{ factorIcon(factor) }}</span><div><p class="eyebrow">{{ factor.type }}</p><h3>{{ factor.result }}</h3><p>{{ factor.description }}</p><small>{{ factor.detail }}</small></div><span class="factor-status">{{ factor.unusual ? 'Unusual' : 'Within pattern' }}</span></article>
+      } @empty {
+        <p class="no-factors">No prediction factors are available.</p>
+      }
+    </div>
+  </section>
+
+  <section class="api-panel" aria-labelledby="api-payload-title">
+    <header><div><p class="eyebrow">API audit</p><h2 id="api-payload-title">Exact ML request and response</h2><p>The Angular UI sends this transaction payload to port 8000 and retains the returned result for review.</p></div><span class="endpoint">/ml-api → :8000</span></header>
+    <div class="payload-grid">
+      <details open><summary>Prediction request</summary><pre>{{ requestJson() }}</pre></details>
+      <details open><summary>Prediction response</summary><pre>{{ responseJson() }}</pre></details>
+    </div>
+  </section>
+
+  <section class="model-footer-note"><span aria-hidden="true">i</span><p><strong>Decision support, not automatic enforcement.</strong> Technical signals are presented here for transparency. The customer-facing alert remains focused on transaction context and human review.</p><button type="button" (click)="backToAlert.emit()">Return to alert review</button></section>
 </div>

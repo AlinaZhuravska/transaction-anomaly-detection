@@ -1,38 +1,50 @@
 export type CompanyView = 'overview' | 'accounts' | 'transactions' | 'anomaly' | 'model';
 export type ReviewStatus = 'reference' | 'anomaly' | 'settled';
-export type AccountKind = 'private' | 'corporate';
 
-export interface MlTransactionDto {
-  readonly name: string | null;
-  readonly type: string | null;
-  readonly source_id: string | null;
-  readonly source_label: string | null;
-  readonly target_id: string | null;
-  readonly target_label: string | null;
-  readonly transaction_date: string | null;
-  readonly value_date: string | null;
-  readonly amount: number | null;
-  readonly currency: string | null;
-  readonly status: string | null;
-  readonly exchange_rate: number | null;
-  readonly base_amount: number | null;
-  readonly base_currency: string | null;
-  readonly description: string | null;
-  readonly isolation_score: number | null;
-  readonly lof_score: number | null;
-  readonly pca_score: number | null;
-  readonly consensus_anomaly_score: number | null;
-  readonly model_agreement: number | null;
-  readonly anomaly_rank: number | null;
-  readonly is_anomaly: boolean;
-  readonly anomaly_reasons: readonly string[] | null;
-  readonly anomaly_description: string | null;
+export interface MlHealthDto {
+  readonly status: string;
+  readonly version: string;
 }
 
-export interface MlAnalysisResponseDto {
-  readonly total_transactions: number;
-  readonly models: readonly string[];
-  readonly transactions: readonly MlTransactionDto[];
+export interface MlPredictionRequestDto {
+  readonly transactionId: string;
+  readonly accountId: string;
+  readonly amountMinor: number;
+  readonly currency: string;
+  readonly merchantName: string;
+  readonly category: string;
+  readonly bookedAt: string;
+  readonly location: {
+    readonly city: string | null;
+    readonly countryCode: string | null;
+    readonly channel: 'physical' | 'online';
+  };
+  readonly context: {
+    readonly typicalAmountMinor: number | null;
+    readonly previousRecurringAmountMinor: number | null;
+    readonly verifiedMerchantCount: number;
+    readonly locationDistanceKm: number | null;
+    readonly usualLocationRadiusKm: number | null;
+  };
+}
+
+export interface MlPredictionFactorDto {
+  readonly type: 'amount' | 'merchant' | 'location' | 'time';
+  readonly result: string;
+  readonly description: string;
+  readonly detail: string;
+  readonly unusual: boolean;
+}
+
+export interface MlPredictionResponseDto {
+  readonly transactionId: string;
+  readonly score: number;
+  readonly level: 'normal' | 'unusual' | 'high';
+  readonly label: string;
+  readonly explanation: string;
+  readonly factors: readonly MlPredictionFactorDto[];
+  readonly modelVersion: string;
+  readonly predictedAt: string;
 }
 
 export interface CompanyUserDto {

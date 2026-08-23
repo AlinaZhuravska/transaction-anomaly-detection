@@ -1,12 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CompanyAnomalyReviewDto, MlAnalysisResponseDto } from './company-anomaly.models';
+import {
+  CompanyAnomalyReviewDto,
+  MlHealthDto,
+  MlPredictionRequestDto,
+  MlPredictionResponseDto,
+} from './company-anomaly.models';
 
 @Injectable({ providedIn: 'root' })
 export class CompanyAnomalyService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/company-api/api';
+  private readonly mlUrl = '/ml-api';
 
   getDefaultReview(): Observable<CompanyAnomalyReviewDto> {
     return this.http.get<CompanyAnomalyReviewDto>(`${this.baseUrl}/anomalies/default`);
@@ -18,13 +24,11 @@ export class CompanyAnomalyService {
     return this.http.post<CompanyAnomalyReviewDto>(`${this.baseUrl}/anomalies/upload`, body);
   }
 
-  getDefaultModelData(): Observable<MlAnalysisResponseDto> {
-    return this.http.get<MlAnalysisResponseDto>(`${this.baseUrl}/model-data/default`);
+  getMlHealth(): Observable<MlHealthDto> {
+    return this.http.get<MlHealthDto>(`${this.mlUrl}/health`);
   }
 
-  analyzeMlCsv(file: File): Observable<MlAnalysisResponseDto> {
-    const body = new FormData();
-    body.append('file', file);
-    return this.http.post<MlAnalysisResponseDto>(`${this.baseUrl}/model-data/upload`, body);
+  predictTransaction(request: MlPredictionRequestDto): Observable<MlPredictionResponseDto> {
+    return this.http.post<MlPredictionResponseDto>(`${this.mlUrl}/predict`, request);
   }
 }
