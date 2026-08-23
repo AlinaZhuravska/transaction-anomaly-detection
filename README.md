@@ -2,46 +2,44 @@
 
 <div align="center">
 
-## Technische Informationen für die Jury
+# Pulse Bank
 
-### Aktueller Stand des Sourcecodes
+Pulse Bank ist ein Hackathon-Prototyp zur Erkennung ungewöhnlicher Transaktionen und zur Prognose der Unternehmensliquidität.
+
+Wir starteten mit **Requirements Engineering** und entwickelten anschliessend Low- und High-Fidelity-Prototypen in Figma. Die Demo zeigt eine Anomalie zuerst im Benutzerkonto und danach in der Firmenansicht, wo die verantwortliche Person, Transaktionen und ML-Belege geprüft werden können.
+
+## Technischer Aufbau
+
+Die aktuelle integrierte Demo verwendet eine dreistufige Client-Server-Architektur:
+
+**React/TypeScript-Frontend → FastAPI-REST-API → Analyse- und ML-Module → CSV-Daten**
+
+Das Team entwickelte vier Projektteile parallel mit unterschiedlichen Technologien. Dabei entstanden Komponenten mit React, Angular, Python, Java und FastAPI. Für die gemeinsame Demo wurden sie mit Unterstützung von ChatGPT zusammengeführt.
+
+## Datenanalyse und Modelle
+
+* **Monte-Carlo-Simulation** für Liquiditätsprognosen
+* **Isolation Forest, LOF und PCA** für Anomalieerkennung
+* **pandas und NumPy** für Datenverarbeitung
+* **RobustScaler und Median Imputation**
+* **13 Behavioural Features**
+* Normalisierte Modell-Scores und erklärbares Ensemble-Ergebnis
+
+Die Resultate werden verständlich und mit Belegen dargestellt. Das System erkennt ungewöhnliches Verhalten, entscheidet aber nicht automatisch über Betrug oder finanzielle Massnahmen. Die Entscheidung bleibt beim Menschen.
+
+## Tech Stack
+
+* **Frontend:** React, TypeScript, Vite und Angular
+* **Backend:** Python, Java und FastAPI
+* **Data & ML:** pandas, NumPy und scikit-learn
+* **Design:** Figma
+* **Integration:** REST API und CSV-Verarbeitung
+
+## Links
 
 * [GitHub Repository](https://github.com/AnastasiiaDesiateryk/HackatoneBern/tree/main)
 * [Figma Prototype](https://www.figma.com/design/Ya6x87NjBicYPclFYHGsID/Anomaly-Detection?node-id=80-192)
 
-### Ausgangslage
-
-#### Worauf habt ihr euch fokussiert?
-
-Wir haben uns auf die Datenverarbeitung, die Darstellung der Resultate und die Interaktion mit den Kundinnen und Kunden in einer gemeinsamen Angular-Webanwendung für Privat- und Firmenkunden mit getrennten, rollenbasierten Ansichten fokussiert.
-
-#### Welche technischen Grundsatzentscheide habt ihr gefällt?
-
-Wir haben das Projekt in vier Teile aufgeteilt, wobei jeder von uns seinen Teil mit dem jeweiligen Tech-Stack umgesetzt hat. Am Ende haben wir alles mithilfe von ChatGPT zusammengefügt, um eine Demo zu erstellen. Dadurch konnten wir schneller und unabhängig voneinander arbeiten.
-
-### Technischer Aufbau
-
-Eine dreistufige Client-Server-Architektur:
-
-**React-Frontend → FastAPI-REST-API → ML-Modul + CSV-Daten**
-
-Die ML-Pipeline ist als unabhängiges Modul in das Backend integriert. Dadurch lassen sich später problemlos eine Datenbank oder externe Modelle anbinden.
-
-### Welche Komponenten und Frameworks habt ihr verwendet?
-
-* **Frameworks:** Angular, React, FastAPI, TypeScript und Vite
-* **ML-Stack:** Python, pandas, NumPy und scikit-learn
-* **ML-Modelle:** Monte Carlo, Isolation Forest, Local Outlier Factor (LOF) und PCA Reconstruction
-* **Preprocessing:** RobustScaler, Median Imputation und 13 Behavioural Features
-* **API:** FastAPI REST Endpoint `/predict` für die CSV-basierte Anomalieanalyse
-
-### Wozu und wie werden diese eingesetzt?
-
-* **Prototyp:** Figma
-* **Frontend:** React, TypeScript, Vite und Angular
-* **Backend:** Python, Java und FastAPI
-
-* ML model/ für die zukünftige Modellierung der Datensatz
 
 ---
 
