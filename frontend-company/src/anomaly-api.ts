@@ -1,7 +1,7 @@
 import { anomalyReview, type AnomalyReview, type MlAnalysisResponse } from "./anomaly-data";
 
 const apiBaseUrl = import.meta.env.VITE_ANOMALY_API_BASE_URL?.replace(/\/$/, "");
-const mlApiBaseUrl = (import.meta.env.VITE_ML_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+const csvApiBaseUrl = apiBaseUrl || "http://localhost:8001";
 
 export const isApiConfigured = Boolean(apiBaseUrl);
 
@@ -9,7 +9,7 @@ export async function predictAccountCsv(file: File): Promise<MlAnalysisResponse>
   const body = new FormData();
   body.append("file", file);
 
-  const response = await fetch(`${mlApiBaseUrl}/predict`, {
+  const response = await fetch(`${csvApiBaseUrl}/api/model-data/upload`, {
     method: "POST",
     body,
   });
